@@ -23,6 +23,8 @@ Gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, m
 | Player da seção de voz: falas, legenda e tempos | `CALLS` na função `call`, em `src/main.js` |
 | Ligação da seção de voz: áudio | `src/assets/voz/`: para cada idioma, `pt.mp3` (o que toca), `pt-agente.mp3` e `pt-cliente.mp3` (as vozes separadas, usadas só para desenhar o espectro) |
 | Para onde vai o botão "Agendar uma demo" | seção `#contato` em `src/template.html`; o e-mail sai de `src/site.json` |
+| Olho em pixels da abertura e o convite | texto em `#peek`, no `src/template.html`; desenho na função `peek`, em `src/main.js` |
+| Tradutor de Libras (VLibras, gov.br) | botões com `data-libras` no `src/template.html`; só aparece em português e só carrega quando a pessoa clica |
 | Cores | topo de `src/style.css` |
 | Foto do "Sobre mim" | `src/assets/foto.webp`, ampliada de um original de 400 px. Para trocar, salve por cima (ou use `foto.jpg`) com pelo menos 1400 px |
 

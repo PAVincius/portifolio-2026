@@ -25,7 +25,7 @@ const TRAIL = {
 const pick = (s, l) => s.replace(/\[\[([\s\S]*?)\|\|([\s\S]*?)\]\]/g, (_, pt, en) => l === 'pt' ? pt : en);
 
 function slot(l, base) {
-  if (photo) return `<img src="${base}assets/${photo}" alt="[[Retrato de Vinícius Araújo||Portrait of Vinícius Araújo]]" loading="lazy">`;
+  if (photo) return `<img src="${base}assets/${photo}" alt="[[Retrato de Vinícius Araújo||Portrait of Vinícius Araújo]]" width="1400" height="1400" loading="lazy">`;
   // Sem foto: o logo PAiV no lugar do retrato.
   return '<svg viewBox="-250 -650 1967 2136" fill="none" stroke="currentColor" stroke-width="52" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M97 716V121H322A175 199.5 0 0 1 322 520H290M97 520H205M447 716L690 120 932 716M602 520H776M816 185L1032 716M893 120L1130 716 1370 120M789 123v.1"/></svg>' +
     (preview ? '<p>[[Sua foto entra aqui||Your photo goes here]]</p>' : '');

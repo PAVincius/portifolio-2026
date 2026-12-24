@@ -95,6 +95,89 @@ function wordmark(cv) {
   cleanup.push(() => { ro.disconnect(); cancelAnimationFrame(raf); });
 }
 
+/* ---------- o olho da hero ----------
+   Fechado, é só um cílio em pixels. Quando alguém chega perto (mouse, Tab ou toque), a pálpebra abre pixel a pixel,
+   olha para o ponteiro e mostra o convite. Uma única espiada sozinha, depois que o título termina. */
+function peek() {
+  const a = document.getElementById('peek'), text = a.querySelector('.say2'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  const C = 17, R = 9, lvl = new Float32Array(C * R), out3 = u => 1 - (1 - u) ** 3;
+  let W = 0, H = 0, raf = 0, last = 0, open = 0, goal = 0, look = [0, 1], shut = 0, hint = 0, steps = [], touch = false;
+  cv.setAttribute('aria-hidden', 'true');
+  a.prepend(cv); a.classList.add('eye');
+  // cada palavra passa por quadradinhos antes de virar letra, como a última palavra do título
+  text.querySelectorAll('b,span').forEach(e => { e.innerHTML = e.textContent.trim().split(/\s+/).map(w => `<i class="off">${w}</i>`).join(' '); });
+  const words = [...text.querySelectorAll('i')];
+
+  const want = (c, r) => { // o olho em grade de 17 x 9, para a abertura atual
+    const d = c - 8, h = 4 * Math.max(0, 1 - (d / 8.2) ** 2) ** .8, low = 4 + Math.round(h * .75), up = low - Math.round((low - (4 - h)) * open);
+    if (r === low || r === up) return 1;
+    if (open < .3) return r === low + 1 && (d === -5 || d === 0 || d === 5) ? 1 : 0;
+    if (r < up + 2 || r > low - 2) return 0; // um pixel de folga entre a íris e a pálpebra
+    const x = Math.abs(c - 8 - look[0]), y = r - 3 - look[1];
+    return x < 3 && y > -2 && y < 3 && !(x === 2 && (y === -1 || y === 2)) && !(x === 0 && y === 0) ? 1 : 0; // íris com um ponto de brilho
+  };
+  const draw = now => {
+    raf = 0;
+    const dt = Math.min(48, now - (last || now)); last = now;
+    if (open !== goal) { const v = dt / (goal > open ? 340 : 220); open = goal > open ? Math.min(goal, open + v) : Math.max(goal, open - v); }
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = BRANCO;
+    let busy = open !== goal;
+    for (let k = 0; k < C * R; k++) {
+      const c = k % C, r = (k / C) | 0, on = want(c, r);
+      if (lvl[k] !== on) { lvl[k] = calm.matches ? on : on ? Math.min(1, lvl[k] + dt / 120) : Math.max(0, lvl[k] - dt / 90); busy = busy || lvl[k] !== on; }
+      if (!lvl[k]) continue;
+      const x = Math.round(c * W / C), y = Math.round(r * H / R), w = Math.round((c + 1) * W / C) - x, h = Math.round((r + 1) * H / R) - y, f = out3(lvl[k]);
+      const dx = Math.round(w * (1 - f) / 2), dy = Math.round(h * (1 - f) / 2);
+      ctx.fillRect(x + dx, y + dy, w - 2 * dx, h - 2 * dy);
+    }
+    if (busy) raf = requestAnimationFrame(draw); else last = 0;
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  const to = v => { goal = v; if (calm.matches) open = v; kick(); };
+  const wake = () => {
+    clearTimeout(shut); clearTimeout(hint);
+    if (a.classList.contains('awake')) return;
+    a.classList.add('awake'); to(1);
+    steps.forEach(clearTimeout); steps = [];
+    words.forEach((w, i) => {
+      if (calm.matches) { w.className = ''; return; }
+      w.className = 'off';
+      steps.push(setTimeout(() => { w.className = 'raw'; }, 200 + i * 55), setTimeout(() => { w.className = ''; }, 270 + i * 55));
+    });
+  };
+  const sleep = ms => {
+    clearTimeout(shut);
+    shut = setTimeout(() => { a.classList.remove('awake'); steps.forEach(clearTimeout); words.forEach(w => { w.className = 'off'; }); look = [0, 1]; to(0); }, ms);
+  };
+  const aim = e => {
+    const b = cv.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
+    const l = [Math.max(-3, Math.min(3, Math.round(x / (b.width / 5)))), Math.max(-1, Math.min(1, Math.round(y / (b.height / 2))))];
+    if (l[0] !== look[0] || l[1] !== look[1]) { look = l; kick(); }
+  };
+  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { wake(); aim(e); } });
+  a.addEventListener('pointermove', aim);
+  a.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(700); });
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { look = [0, 1]; wake(); } });
+  a.addEventListener('blur', () => sleep(200));
+  a.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch' && !a.classList.contains('awake'); });
+  a.addEventListener('click', e => { if (touch) { e.preventDefault(); touch = false; look = [0, 1]; wake(); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 3), b = cv.getBoundingClientRect();
+    W = cv.width = Math.round(b.width * d); H = cv.height = Math.round(b.height * d); last = 0;
+    cancelAnimationFrame(raf); raf = 0;
+    if (!lvl.some(v => v)) for (let k = 0; k < C * R; k++) lvl[k] = want(k % C, (k / C) | 0);
+    draw(performance.now());
+  };
+  const ro = new ResizeObserver(size);
+  ro.observe(cv);
+  if (!calm.matches) hint = setTimeout(() => {
+    const r = a.getBoundingClientRect();
+    if (document.hidden || r.bottom < 60 || r.top > innerHeight) return;
+    to(.55); hint = setTimeout(() => { if (!a.classList.contains('awake')) to(0); }, 620);
+  }, 8600);
+  cleanup.push(() => { ro.disconnect(); cancelAnimationFrame(raf); [shut, hint, ...steps].forEach(clearTimeout); });
+}
+
 /* ---------- a última palavra do título ----------
    Gerada como um modelo escreve: pedaços (tokens) que chegam como quadradinhos e viram letras.
    Passa uma vez, em menos de 5 s, e descansa na primeira palavra da lista. A barra separa os tokens. */
@@ -269,6 +352,12 @@ function signature(pt) {
       o.A = L(F0, leg(F0, F1, t1), leg(F0, F1, t2), F1, leg(F1, F2, t3), leg(F1, F2, t4), F2); // pontos na mesma proporção da linha reta: as pernas abrem como dobradiça, sem quebrar
       o.B = L([602, 520], [660, 520], [718, 520], [776, 520]);
       o.I1 = L([816, 185], [924, 450.5]); o.I2 = L([924, 450.5], [1032, 716]);
+      if (end) { // no logo final cada traço acaba no centro do último quadradinho, sem ponta sobrando
+        const I0 = [816, 185], I9 = [1032, 716];
+        o.A.splice(0, 2, ...L(leg(F0, F1, .05))); o.A.splice(-2, 2, ...L(leg(F1, F2, .95)));
+        o.B = L([640, 520], [673, 520], [706, 520], [739, 520]);
+        o.I1 = L(leg(I0, I9, .1), [924, 450.5]); o.I2 = L([924, 450.5], leg(I0, I9, .96));
+      }
     } else if (tall) {
       o.P = [140.3, -5.5, .1, w]; o.V = [37, 360, .1, w];
       o.A = hyb ? at([150, 84], [150, 112], sem[0], 134, sem[0], 149, sem[0], 164, [150, 186], llm) : at([150, 84], [150, 112], [150, 134], [150, 149], [150, 164], [150, 186], llm);
@@ -318,6 +407,7 @@ function signature(pt) {
   const flow = make('g');
   for (const id of ids) {
     cell[id] = make('g', 'cell');
+    cell[id].style.setProperty('--i', ids.indexOf(id));
     const g = make('g', 'in', cell[id]);
     g.innerHTML = '<rect x="-18" y="-18" width="36" height="36"/><path class="i-warn" d="M0-8V8M-8 0H8"/><path class="i-bad" d="M-7-7L7 7M7-7L-7 7"/><path class="i-ok" d="M-8 0L-2 7 8-6"/>';
   }
@@ -405,12 +495,12 @@ function signature(pt) {
     const still = cur < 0 || force || calm.matches, [n, f] = split(p), s = STAGES[n], logo = p === 0 || p >= LAST;
     const wasLogo = cur <= 0 || cur >= LAST, big = logo || wasLogo;
     cur = p;
-    const mood = logo ? (p ? 'ok' : '') : f === 0 ? 'warn' : f === 1 || s.stuck ? 'bad' : 'ok';
+    const mood = logo ? (p ? 'done' : '') : f === 0 ? 'warn' : f === 1 || s.stuck ? 'bad' : 'ok';
     items.forEach((e, i) => {
       e.classList.toggle('cur', i === n);
       e.querySelectorAll('.ph').forEach((h, q) => { h.classList.toggle('seen', q <= f); h.classList.toggle('now', q === f); });
     });
-    [...jump.children].forEach((b, i) => { const c = i > n || (!i && !n) ? '' : i === n ? mood : 'ok'; b.setAttribute('aria-current', i === n); cls(b, c); cls(prog.children[i], c); });
+    [...jump.children].forEach((b, i) => { const c = i > n || (!i && !n) ? '' : p >= LAST ? 'done' : i === n ? mood : 'ok'; b.setAttribute('aria-current', i === n); cls(b, c); cls(prog.children[i], c); });
     to = target(p);
     from = still ? to : { ...now };
     t0 = performance.now(); dur = still ? 1 : big ? 820 : f === 1 ? 480 : 640;
@@ -423,7 +513,7 @@ function signature(pt) {
     pend = [];
     for (const id of ids) {
       const seen = p >= since[id] && !logo;
-      cls(cell[id], state(id, p) + (logo ? ' fold' : ''), 'cell');
+      cls(cell[id], p >= LAST ? 'done fold' : state(id, p) + (logo ? ' fold' : ''), 'cell');
       const show = seen && (!tall || s.hot.includes(id) || (f === 2 && s.fix.includes(id)));
       const a = from['n' + id], b = to['n' + id], moved = !still && (Math.hypot(a[0] - b[0], a[1] - b[1]) > 2 || a[2] < .05);
       const gone = label[id].getAttribute('class') === 'hid';
@@ -434,7 +524,7 @@ function signature(pt) {
     const off = !logo && (f === 1 || s.stuck && f) ? s.off : [];
     pendLines = [];
     for (const k of LINES) {
-      const c = lineFrom[k] && (logo || p < since[lineFrom[k]]) ? 'hid' : p >= LAST ? 'ok' : off.includes(k) ? 'off' : '';
+      const c = lineFrom[k] && (logo || p < since[lineFrom[k]]) ? 'hid' : p >= LAST ? 'done' : off.includes(k) ? 'off' : '';
       // reabrindo a partir do logo, os ramos só aparecem com o trilho principal quase no lugar
       if (!still && wasLogo && !logo && lineFrom[k] && c !== 'hid') { pendLines.push([el[k], c]); cls(el[k], 'hid'); } else cls(el[k], c);
     }
@@ -477,7 +567,8 @@ function signature(pt) {
   const onScroll = () => { if (!wait) wait = requestAnimationFrame(pick); };
   jump.innerHTML = ['PAiV', ...STAGES.slice(1).map(s => s.name), L10('Agente', 'Agent')].map((n, i) => `<button type="button" id="jump-${i}"><span>${n}</span></button>`).join('');
   const prog = document.getElementById('dots');
-  prog.innerHTML = '<i></i>'.repeat(N + 2); // no celular o trilho vira uma fila de quadradinhos
+  prog.innerHTML = '<i></i>'.repeat(N + 2);
+  [...jump.children, ...prog.children].forEach((b, i) => b.style.setProperty('--n', i % (N + 2))); // no celular o trilho vira uma fila de quadradinhos
   jump.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -730,10 +821,27 @@ function init() {
   cleanup = [];
   const pt = document.documentElement.lang.startsWith('pt');
   const home = document.getElementById('mark');
-  if (home) { wordmark(home); headline(pt); signature(pt); where(pt); call(pt); evaluate(pt); }
+  if (home) { wordmark(home); headline(pt); peek(); signature(pt); where(pt); call(pt); evaluate(pt); }
   const menu = document.querySelector('.menu');
   menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
   menu.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); } });
+  /* VLibras (gov.br): traduz o texto da página para Libras. Nada é baixado antes de a pessoa pedir;
+     se ela já deixou o tradutor aberto, ele volta sozinho nas outras páginas. */
+  const libras = [...document.querySelectorAll('[data-libras]')];
+  const say = t => libras.forEach(b => { b.textContent = t; });
+  const openLibras = () => {
+    if (window.VLibrasWidget?.open) return window.VLibrasWidget.open();
+    say('Abrindo…');
+    const s = document.createElement('script'), t0 = Date.now();
+    s.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+    s.onerror = () => { s.remove(); say('Libras indisponível'); };
+    s.onload = function wait() {
+      if (window.VLibrasWidget?.open) { window.VLibrasWidget.open(); say('Libras'); } else if (Date.now() - t0 < 8000) setTimeout(wait, 60); else say('Libras indisponível');
+    };
+    document.head.append(s);
+  };
+  libras.forEach(b => { b.hidden = false; b.setAttribute('aria-live', 'polite'); b.addEventListener('click', openLibras); });
+  try { if (libras.length && localStorage['@vlibras-widget']?.includes('"isOpen":true')) openLibras(); } catch { /* sem armazenamento: só abre quando pedirem */ }
   const up = document.getElementById('up'), story = document.querySelector('.paiv .run');
   let tick = 0;
   const showUp = () => {

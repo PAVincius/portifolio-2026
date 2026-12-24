@@ -41,10 +41,20 @@ h3,dt{font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.25}
 .skip{position:absolute;left:-999px;top:0;z-index:9;background:var(--ink);color:var(--paper);padding:14px 20px}
 .skip:focus{left:0}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border:1.5px solid var(--ink);border-radius:26px;background:transparent;color:var(--ink);font:600 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border:1.5px solid var(--ink);border-radius:26px;background:transparent;color:var(--ink);font:600 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;transition:background .15s,color .15s,transform .16s}
 .btn:hover{background:var(--ink);color:var(--paper)}
 .btn.solid{background:var(--ink);color:var(--paper)}
 .btn.solid:hover{background:var(--paper);color:var(--ink)}
+.btn,.dock a,.pick label,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn:active,.pick label:active{transform:scale(.98)}
+main a:not(.btn,.dock a,.peek),footer a{transition:text-decoration-thickness .12s}
+@media(hover:hover) and (pointer:fine){
+  main a:not(.btn,.dock a,.peek):hover,footer a:hover{text-decoration-thickness:3px}
+  .dock a:first-child:hover{background:var(--noite);color:#fff}
+  .dock a+a:hover{background:#3a5dff}
+  .dock a+a:hover svg{transform:translateY(3px)}
+}
+.dock a:active{background:var(--noite);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 
 /* topo */
@@ -53,6 +63,9 @@ h3,dt{font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.25}
 .top a,.menu summary{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:500;text-decoration:none}
 .top a:hover{text-decoration:underline}
 .home{font-weight:700!important;letter-spacing:-.02em;margin-right:auto}
+.libras{min-height:44px;padding:0;border:0;background:none;color:inherit;font:600 16px/1.2 var(--sans);cursor:pointer}
+.libras:hover{text-decoration:underline;text-underline-offset:.22em}
+.libras[hidden],.menu button[hidden]{display:none}
 .lang{gap:7px;font-weight:600!important}
 .lang svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6}
 .links{display:flex;gap:28px}
@@ -62,19 +75,30 @@ h3,dt{font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.25}
 .menu[open] summary{background:var(--ink);color:var(--paper)}
 .menu div{position:absolute;right:0;top:52px;width:220px;background:var(--paper);border:1.5px solid var(--ink);display:grid}
 .menu div a{padding-inline:18px;min-height:52px}
-.menu div a+a{border-top:1.5px solid var(--ink)}
+.menu div a+a,.menu div button{border-top:1.5px solid var(--ink)}
+.menu div button{min-height:52px;padding-inline:18px;border-width:1.5px 0 0;background:none;color:inherit;font:500 16px/1.2 var(--sans);text-align:left;cursor:pointer}
 
 /* abertura */
 /* A hero tem duas linhas-guia: o eixo áureo, onde começam cargo, pergunta e botões, e a faixa das letras de VINÍCIUS,
    que tem a mesma altura do bloco do cargo. As fileiras também são 61,8 e 38,2. */
-.hero{position:relative;container-type:inline-size;--dock:84px;--alto:clamp(40px,5svh,56px)}
-.hero .wrap{--w:calc(min(1360px,100cqw) - 2*var(--gut));--mh:min(46svh,calc((var(--w) - var(--vao))*.618*19/41));display:grid;grid-template-rows:61.8fr 38.2fr;padding-block:0}
+.hero{position:relative;container-type:inline-size;--dock:84px;--alto:calc(var(--mh)*2/19 + clamp(20px,3svh,32px));--mh:min(43svh,calc((min(1360px,100cqw) - 2*var(--gut) - var(--vao))*.618*19/41))}
+.hero .wrap{--w:calc(min(1360px,100cqw) - 2*var(--gut));display:grid;grid-template-rows:61.8fr 38.2fr;padding-block:0;min-height:min(calc(100svh - 108px),760px)}
 .mark,.pitch{display:grid;grid-template-columns:var(--fecha);gap:0 var(--vao);align-items:start}
-.mark{padding-top:var(--alto);padding-bottom:28px}
+.mark{padding-top:var(--alto);padding-bottom:44px}
 #mark{height:var(--mh);width:calc(var(--mh)*41/19);display:block;margin-top:calc(var(--mh)*-2/19);touch-action:pan-y;cursor:crosshair} /* os acentos sobem para a margem: quem alinha é a letra */
-.facts{display:grid;align-content:space-between;gap:12px;min-height:calc(var(--mh)*7/19);font-size:17px;line-height:1.4;text-wrap:balance}
-.facts strong{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-@supports(text-box:trim-both cap alphabetic){.facts p:first-child{text-box:trim-start cap alphabetic}.facts p:last-child{text-box:trim-end cap alphabetic}}
+/* cargo pequeno no canto, na linha das letras de VINÍCIUS e na margem do menu */
+.role{grid-area:1/2;justify-self:end;text-align:right;font-size:15px;line-height:1.45}
+.role strong{font-size:16px;font-weight:600}
+@supports(text-box:trim-both cap alphabetic){.role{text-box:trim-start cap alphabetic}}
+/* olho em pixels: ocupa a faixa de ARAÚJO, no eixo da pergunta e dos botões. Sem JS, é só o convite escrito */
+#mark{grid-area:1/1}
+.peek{grid-area:1/2;align-self:end;display:flex;align-items:center;gap:22px;min-height:calc(var(--mh)*7/19);text-decoration:none;font-size:18px;line-height:1.35}
+.peek canvas{flex:none;display:block;width:calc(var(--mh)/38*17);height:calc(var(--mh)/38*9)}
+.peek b{display:block;font-weight:600}
+.peek.eye .say2{opacity:0}
+.peek.eye.awake .say2{opacity:1}
+.peek i{font-style:normal}
+.peek i.off{opacity:0}
 .hero h1{font-size:clamp(34px,4.3vw,56px)}
 .say{position:relative}
 /* palavra gerada: o espaço já nasce do tamanho da maior palavra, então nada muda de linha */
@@ -85,7 +109,7 @@ h3,dt{font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.25}
 .gen i{font-style:normal}.gen i::before{content:attr(data-t)}
 .gen.run>span:first-child{opacity:0}
 .gen .old{opacity:.36}.gen .old::after{display:none}
-.gen .raw{color:transparent;background:repeating-linear-gradient(90deg,transparent 0 .1em,rgba(255,255,255,.4) .1em .37em,transparent .37em .5em) 0 68%/100% .27em no-repeat}
+.gen .raw,.peek .raw{color:transparent;background:repeating-linear-gradient(90deg,transparent 0 .1em,rgba(255,255,255,.4) .1em .37em,transparent .37em .5em) 0 68%/100% .27em no-repeat}
 .regen{position:absolute;padding:0;border:0;background:none;cursor:pointer}
 .regen:hover{box-shadow:0 3px 0 var(--ink)}
 .pitch{padding-bottom:48px}
@@ -93,15 +117,12 @@ h3,dt{font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.25}
 .pitch .calma{font-weight:600;animation:calma .6s 1.5s cubic-bezier(.33,0,.2,1) both}
 @keyframes calma{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @supports(text-box:trim-both cap alphabetic){.hero h1,.pitch>div:last-child p:first-child{text-box:trim-start cap alphabetic}}
-/* os dois caminhos ficam encaixados no canto inferior direito, até a borda da tela */
-.dock{position:absolute;right:0;bottom:0;left:calc((100cqw - min(1360px,100cqw))/2 + var(--gut) + (min(1360px,100cqw) - 2*var(--gut) - var(--vao))*.618 + var(--vao));isolation:isolate;display:grid;grid-template-columns:var(--fecha);height:var(--dock);border:solid var(--ink);border-width:1.5px 0 0 1.5px;border-top-left-radius:26px;overflow:hidden}
-/* o branco marca a ação principal e desliza para o lado que a pessoa aponta */
-.dock::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);clip-path:inset(0 calc(100% - var(--corte,61.8%)) 0 0);transition:clip-path .28s cubic-bezier(.33,0,.2,1)}
-.dock a{display:flex;align-items:center;justify-content:center;padding-inline:10px;font-size:18px;font-weight:600;text-decoration:none;white-space:nowrap;transition:color .18s .05s}
-.dock a:first-child{color:var(--paper);background:var(--ink);transition:color .18s .05s,background 0s .28s} /* fundo de verdade em repouso: contraste garantido mesmo sem o deslize */
-.dock:has(a+a:is(:hover,:focus-visible))::before{clip-path:inset(0 0 0 var(--corte,61.8%))}
-.dock:has(a+a:is(:hover,:focus-visible)) a:first-child{color:var(--ink);background:none;transition:color .18s .05s}
-.dock a+a:is(:hover,:focus-visible){color:var(--paper)}
+/* duas ações encaixadas no canto, até a borda da tela. Cantos retos e sem preenchimento que passa de uma para a outra:
+   um lado cheio e outro vazado que se alternam é a linguagem do seletor (.pick), não de botão */
+.dock{position:absolute;right:0;bottom:0;left:calc((100cqw - min(1360px,100cqw))/2 + var(--gut) + (min(1360px,100cqw) - 2*var(--gut) - var(--vao))*.618 + var(--vao));display:grid;grid-template-columns:1fr auto;height:var(--dock)}
+.dock a{display:flex;align-items:center;justify-content:center;gap:10px;padding-inline:clamp(16px,2vw,30px);border-top:1.5px solid var(--ink);font-size:18px;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .12s,color .12s}
+.dock a:first-child{background:var(--ink);color:var(--paper)}
+.dock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.23,1,.32,1)}
 .dock a:focus-visible{outline:3px solid currentColor;outline-offset:-9px}
 
 /* blocos de duas colunas */
@@ -125,8 +146,8 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .pick label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 
 /* PAiV: o logo abre, ganha um quadradinho por problema resolvido e fecha */
-.paiv{--ink:#fff;--paper:var(--noite);--warn:#ffd02e;--bad:#ff5a48;--ok:#3ddc84;background:var(--paper);color:var(--ink)}
-.paiv .warn{--s:var(--warn)}.paiv .bad{--s:var(--bad)}.paiv .ok{--s:var(--ok)}
+.paiv{--ink:#fff;--paper:var(--noite);--warn:#ffd02e;--bad:#ff5a48;--ok:#3ddc84;--fim:var(--erro);background:var(--paper);color:var(--ink)}
+.paiv .warn{--s:var(--warn)}.paiv .bad{--s:var(--bad)}.paiv .ok{--s:var(--ok)}.paiv .done{--s:var(--fim)}
 .paiv.on .run{height:calc(100svh - 60px + 25*28svh)}
 .paiv.on .stage{position:sticky;top:60px;height:calc(100svh - 60px);overflow:hidden}
 .stage .wrap{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(12px,2.6svh,28px);padding-block:20px clamp(10px,2svh,22px)}
@@ -146,7 +167,11 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 #sign path.hid{transition:stroke .4s,opacity .15s}
 #sign .v{transition:none}
 #sign path.off{stroke:#3d3f48}
-#sign path.warn,#sign path.bad,#sign path.ok{stroke:var(--s)}
+#sign path.warn,#sign path.bad,#sign path.ok,#sign path.done{stroke:var(--s)}
+/* concluído: verde é "resolvido" durante a história; montado o logo, tudo passa para o laranja da paleta, um quadradinho por vez */
+#sign path.done{transition:stroke .3s .62s,opacity .35s}
+#sign .done rect{transition:fill 0s calc(.5s + var(--i)*22ms)}
+#jump .done::before,#dots .done{transition:background 0s calc(.5s + var(--n)*34ms),border-color 0s calc(.5s + var(--n)*34ms)}
 #sign .hid{opacity:0}
 #sign .cell rect{fill:var(--s,#fff)} /* estado muda de uma vez: vermelho virando verde aos poucos passa por marrom */
 #sign .cell path{stroke:var(--noite);stroke-width:4.5;opacity:0;transition:opacity .2s}
@@ -195,7 +220,7 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .peri[data-at=nuvem] .edge{right:calc(20% + 14px)}
 .peri[data-at=fora] .edge{border-width:9px}
 .peri[data-at=fora] .edge p{top:-4.5px}
-.peri .edge p{position:absolute;left:18px;top:-1.5px;transform:translateY(-50%);margin:0;background:var(--paper);padding:0 10px;color:var(--campo);font-weight:600;font-size:17px;line-height:1.2;white-space:nowrap}
+.peri .edge p{max-width:calc(100% - 30px);position:absolute;left:18px;top:-1.5px;transform:translateY(-50%);margin:0;background:var(--paper);padding:0 10px;color:var(--campo);font-weight:600;font-size:17px;line-height:1.2}
 .peri li,.deck{position:relative;padding:44px 22px 26px}
 .peri li::before{content:"";display:block;position:relative;z-index:1;width:28px;height:28px;border-radius:5px;background:var(--campo);margin-bottom:18px;transition:background .3s,box-shadow .3s}
 .peri li:not(.mod)::after{content:"";position:absolute;left:50px;right:-22px;top:56.5px;height:3px;background:var(--campo)}
@@ -378,8 +403,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 .up:hover{background:var(--noite);color:#fff;box-shadow:0 0 0 1.5px #fff}
 .up:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 1.5px var(--noite),0 0 0 6.5px var(--noite)}
 
-/* abaixo disso o segundo rótulo não cabe em 38,2%: metade para cada um */
-@media(max-width:1240px){.dock{--corte:50%;grid-template-columns:1fr 1fr}.dock a{font-size:16.5px}}
 @media(max-width:1080px){
   .split,.flip{grid-template-columns:minmax(0,1fr)}
   .flip .copy{order:-1}
@@ -400,15 +423,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .trail .role+p,.trail .role+p+p{max-width:none}
   .bars{margin-top:18px}.bars li{font-size:15px;min-height:46px}.bars b{top:11px;bottom:11px}
   .hero{--dock:68px}
-  .hero .wrap{--mh:min(46svh,calc(var(--w)*19/41));display:flex;flex-direction:column;gap:20px;padding-block:28px}
+  .hero{--mh:min(46svh,calc((100cqw - 2*var(--gut))*19/41))}
+  .hero .wrap{min-height:0;display:flex;flex-direction:column;gap:20px;padding-block:28px}
   #mark{margin-top:0}
   .pitch>div:last-child{padding-bottom:0}
-  .dock{position:relative;left:auto;border-width:1.5px 0 0;border-radius:0}.dock a{font-size:16px}
+  .dock{position:relative;left:auto;height:auto;min-height:var(--dock);grid-template-columns:1fr 1fr}.dock a{font-size:16px;line-height:1.2;padding-inline:8px;gap:6px;white-space:normal;text-align:center}.dock svg{flex:none}
   .mark,.pitch{display:contents}
-  #mark{order:0}.pitch .say{order:1}.hero h1{font-size:clamp(28px,calc((100vw - 32px)/11.4),44px)}.pitch>div{order:2}.facts{order:3}
-  .facts{grid-template-columns:1fr 1fr;min-height:0;font-size:16px}
+  #mark{order:0}.pitch .say{order:1}.hero h1{font-size:clamp(28px,calc((100vw - 32px)/11.4),44px)}.pitch>div{order:2}.role{order:3}.peek{order:4}
+  .role{justify-self:start;text-align:left;font-size:16px}.role strong{font-size:18px}
+  .peek{min-height:52px;gap:16px;font-size:16px;line-height:1.3;align-self:stretch}.peek canvas{width:85px;height:45px}
   .pitch .calma{margin-top:2px}
-  .links{display:none}.menu{display:block}.top nav{gap:16px}
+  .links,.libras{display:none}.menu{display:block}.top nav{gap:16px}
   /* no celular a linha desce: o modelo é a última peça, dentro ou fora */
   .peri{grid-template-columns:minmax(0,1fr)}
   .edge{position:relative;inset:auto;right:auto!important;grid-column:1;grid-row:1/8;transition:border-width .2s}
@@ -455,6 +480,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:360px){.player{padding-left:68px}#play{width:56px}.player .pick{gap:4px}#cap{margin-left:calc(var(--gut) - 68px)}#time{font-size:14px!important}}
 @media(max-width:640px){
   body{font-size:16px}
+  h2{font-size:29px}
   .copy dl{grid-template-columns:minmax(0,1fr);gap:0}
   .win{box-shadow:5px 5px 0 var(--ink)}
   #versions,#grid,.verdict{padding-inline:14px}
@@ -486,4 +512,4 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   #steps .ph .q{margin-bottom:8px;padding-bottom:8px;font-size:15px}
 }
 /* com movimento reduzido nada desliza nem treme; cor e opacidade continuam mudando, porque é assim que o estado aparece */
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pitch .calma{animation:none}.dock::before{transition:none}#sign .bad .in{animation:none}#sign .hid{transition:none!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pitch .calma{animation:none}.dock svg,.btn{transition:none}.btn:active,.pick label:active{transform:none!important}#sign .bad .in{animation:none}#sign .hid{transition:none!important}#sign .done,#sign .done rect,#jump .done::before,#dots .done{transition:none!important}}
