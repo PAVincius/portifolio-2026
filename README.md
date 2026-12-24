@@ -24,7 +24,7 @@ Gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, m
 | Ligação da seção de voz: áudio | `src/assets/voz/`: para cada idioma, `pt.mp3` (o que toca), `pt-agente.mp3` e `pt-cliente.mp3` (as vozes separadas, usadas só para desenhar o espectro) |
 | Para onde vai o botão "Agendar uma demo" | seção `#contato` em `src/template.html`; o e-mail sai de `src/site.json` |
 | Cores | topo de `src/style.css` |
-| Foto do "Sobre mim" | salve como `src/assets/foto.jpg` (vertical, 4:5, 1200 px de largura) |
+| Foto do "Sobre mim" | `src/assets/foto.webp`, ampliada de um original de 400 px. Para trocar, salve por cima (ou use `foto.jpg`) com pelo menos 1400 px |
 
 `node build.mjs --preview` gera `preview/`, uma página só com as quatro telas embutidas, para mostrar antes de publicar.
 
