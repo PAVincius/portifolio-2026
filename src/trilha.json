@@ -1,0 +1,164 @@
+{
+ "_leia": "inicio e fim são meses contados desde janeiro de 2017 (0). 120 é hoje, dezembro de 2026. Todo texto é [português, inglês].",
+ "fases": [
+  {
+   "nome": "Enel Brasil",
+   "papel": ["Estágio", "Internship"],
+   "quando": ["2017 a 2018", "2017 to 2018"],
+   "texto": ["Análise do sistema elétrico de Goiás para avisos de desligamento e cadastro de dispositivos de proteção.", "Analysis of the Goiás power grid for outage notices, and records of protection devices."],
+   "inicio": 0,
+   "fim": 24,
+   "ia": false,
+   "habilidades": [
+    ["Análise de sistema elétrico", "Power grid analysis"],
+    ["Planilhas automatizadas", "Automated spreadsheets"]
+   ]
+  },
+  {
+   "nome": "CIGETS/UFG",
+   "papel": ["Analista de software", "Software analyst"],
+   "quando": ["setembro de 2019 a novembro de 2022", "September 2019 to November 2022"],
+   "texto": ["Requisitos e telas do SisDim, usado por profissionais de saúde e pesquisadores.", "Requirements and screens for SisDim, used by health professionals and researchers."],
+   "inicio": 32,
+   "fim": 70,
+   "ia": false,
+   "habilidades": [
+    ["Levantamento de requisitos", "Requirements discovery"],
+    ["Design system em Figma", "Design system in Figma"],
+    ["AngularJS", "AngularJS"],
+    ["UI e UX para saúde", "UI and UX for healthcare"]
+   ]
+  },
+  {
+   "nome": "Infotec Brasil",
+   "papel": ["Assistente técnico", "Technical assistant"],
+   "quando": ["dezembro de 2019 a setembro de 2020", "December 2019 to September 2020"],
+   "texto": ["Controle de qualidade do censo de iluminação pública em cidades do interior de Goiás.", "Quality control for the public lighting census in towns across Goiás."],
+   "inicio": 35,
+   "fim": 45,
+   "ia": false,
+   "habilidades": [
+    ["Dashboards para decisão", "Dashboards for decisions"]
+   ]
+  },
+  {
+   "nome": "CIGETS/UFG",
+   "papel": ["Full Stack Software Engineer", "Full Stack Software Engineer"],
+   "quando": ["novembro de 2022 a novembro de 2024", "November 2022 to November 2024"],
+   "texto": ["Funcionalidades do SisDim de ponta a ponta, da conversa com o usuário à produção.", "SisDim features end to end, from talking to users to production."],
+   "inicio": 70,
+   "fim": 95,
+   "ia": false,
+   "habilidades": [
+    ["Back-end em Python", "Back end in Python"],
+    ["Front-end em Angular", "Front end in Angular"],
+    ["Definição técnica", "Technical design"],
+    ["Revisão de entregas", "Delivery review"]
+   ]
+  },
+  {
+   "nome": "I2A2",
+   "papel": ["Curso de redes generativas", "Course on generative networks"],
+   "quando": ["julho a dezembro de 2023", "July to December 2023"],
+   "texto": ["Redes generativas aplicadas a dados não estruturados, como áudio e texto.", "Generative networks for unstructured data such as audio and text."],
+   "inicio": 78,
+   "fim": 84,
+   "ia": true,
+   "habilidades": [
+    ["Redes generativas", "Generative networks"]
+   ]
+  },
+  {
+   "nome": ["IA aplicada", "Applied AI"],
+   "papel": ["O que aprendi no período", "What I learned in these years"],
+   "quando": ["2024 a 2026", "2024 to 2026"],
+   "texto": ["A IA virou o meu trabalho, e estas técnicas entraram junto.", "AI became my job, and these techniques came with it."],
+   "inicio": 84,
+   "fim": 120,
+   "ia": true,
+   "habilidades": [
+    ["Busca híbrida e reranking", "Hybrid search and reranking"],
+    ["Fine-tuning", "Fine-tuning"],
+    ["MLflow", "MLflow"],
+    ["AWS", "AWS"]
+   ]
+  },
+  {
+   "nome": "Nebuloz",
+   "papel": ["Minha empresa", "My company"],
+   "quando": ["desde 2024", "since 2024"],
+   "texto": ["AI readiness e AI adoption: do diagnóstico em cinco eixos à IA na rotina do time.", "AI readiness and AI adoption: from a five-axis assessment to AI in the team’s routine."],
+   "inicio": 92,
+   "fim": 120,
+   "ia": true,
+   "habilidades": [
+    ["Diagnóstico de AI readiness", "AI readiness assessment"],
+    ["Adoção de IA em etapas", "Staged AI adoption"],
+    ["Governança de IA", "AI governance"],
+    ["Medição contra linha de base", "Measuring against a baseline"]
+   ]
+  },
+  {
+   "nome": "MaCall",
+   "papel": ["MLOps Technical Lead", "MLOps Technical Lead"],
+   "quando": ["desde novembro de 2024, na liderança desde março de 2025", "since November 2024, leading since March 2025"],
+   "texto": ["Chefio a área de IA e construo os agentes de voz do contact center.", "I head the AI department and build the contact centre’s voice agents."],
+   "inicio": 94,
+   "fim": 120,
+   "ia": true,
+   "habilidades": [
+    ["Agentes de voz em cascata", "Cascade voice agents"],
+    ["Fala para fala com Gemini Live", "Speech-to-speech with Gemini Live"],
+    ["RAG com Qdrant e Redis", "RAG with Qdrant and Redis"],
+    ["Servidor MCP ligado ao CRM", "MCP server for the CRM"],
+    ["Golden datasets e juízes LLM", "Golden datasets and LLM judges"],
+    ["Regressão e red teaming", "Regression and red teaming"],
+    ["CI/CD e MLOps", "CI/CD and MLOps"],
+    ["Liderança técnica", "Technical leadership"]
+   ]
+  },
+  {
+   "nome": "CEIA",
+   "papel": ["Pesquisador", "Researcher"],
+   "quando": ["desde novembro de 2024", "since November 2024"],
+   "texto": ["Projetos de automação de centrais de atendimento e de consulta a manuais, um deles pela EMBRAPII.", "Projects on call centre automation and on querying manuals, one of them through EMBRAPII."],
+   "inicio": 94,
+   "fim": 120,
+   "ia": true,
+   "habilidades": [
+    ["Engenharia de prompt", "Prompt engineering"],
+    ["Agentes sobre manuais", "Agents over manuals"]
+   ]
+  },
+  {
+   "nome": "Azos",
+   "papel": ["Senior MLOps Engineer", "Senior MLOps Engineer"],
+   "quando": ["desde outubro de 2025", "since October 2025"],
+   "texto": ["Plataforma de documentos para agentes e hub interno de agentes e servidores MCP.", "Document platform for agents, and an internal hub for agents and MCP servers."],
+   "inicio": 105,
+   "fim": 120,
+   "ia": true,
+   "habilidades": [
+    ["Vertex AI Search", "Vertex AI Search"],
+    ["Busca restrita por área", "Search scoped by area"],
+    ["Servidor MCP com OAuth", "MCP server with OAuth"],
+    ["Langfuse no GCP com Terraform", "Langfuse on GCP with Terraform"],
+    ["Treinamento em IA generativa", "Generative AI training"]
+   ]
+  },
+  {
+   "nome": "I2A2",
+   "papel": ["Curso avançado de agentes", "Advanced course on agents"],
+   "quando": ["março a outubro de 2026", "March to October 2026"],
+   "texto": ["Projeto final: análise de apólices de D&O com agentes.", "Final project: analysing D&O policies with agents."],
+   "inicio": 110,
+   "fim": 118,
+   "ia": true,
+   "habilidades": [
+    ["Colaboração multiagente", "Multi-agent collaboration"],
+    ["Harness para agentes", "Agent harness"],
+    ["Agentes multimodais", "Multimodal agents"]
+   ]
+  }
+ ]
+}
