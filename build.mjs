@@ -22,6 +22,8 @@ const TRAIL = {
   title: { pt: 'Trilha profissional e habilidades | Vinícius Araújo', en: 'Career path and skills | Vinícius Araújo' },
   desc: { pt: 'As habilidades de Vinícius Araújo, trabalho a trabalho: do sistema elétrico ao full stack e, desde 2024, agentes de IA, RAG, avaliação e MLOps.', en: 'Vinícius Araújo’s skills, job by job: from the power grid to full stack and, since 2024, AI agents, RAG, evaluation and MLOps.' },
 };
+// o CSS vai dentro da página: a primeira pintura não espera um segundo pedido
+const css = readFileSync(src + 'style.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s*\n\s*/g, '');
 const pick = (s, l) => s.replace(/\[\[([\s\S]*?)\|\|([\s\S]*?)\]\]/g, (_, pt, en) => l === 'pt' ? pt : en);
 
 function slot(l, base) {
@@ -87,12 +89,13 @@ function page(l, pg = HOME) {
   // A trilha usa o mesmo topo e rodapé; os links do menu voltam para a página inicial.
   let html = trail ? tpl.replace(/(<main[^>]*>)[\s\S]*(<\/main>)/, (_, a, b) => a + '\n' + trailTpl + b) : tpl;
   if (trail) html = html.replace(/href="#(?!conteudo)/g, `href="${preview ? '' : to(HOME.path[l])}#`);
+  if (!preview) html = html.replace('<link rel="stylesheet" href="{{base}}style.css">', () => `<style>${css.replaceAll('url(fonts/', `url(${base}fonts/`)}</style>`);
   return pick(html.replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in v)) throw new Error(`Falta {{${k}}} no build`); return v[k]; }), l);
 }
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-for (const f of ['style.css', 'main.js']) cpSync(src + f, out + f);
+for (const f of preview ? ['style.css', 'main.js'] : ['main.js']) cpSync(src + f, out + f);
 cpSync(src + 'fonts', out + 'fonts', { recursive: true });
 cpSync(src + 'assets', out + 'assets', { recursive: true, filter: f => !preview || !/og-\w+\.png$/.test(f) });
 if (preview) {

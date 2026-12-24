@@ -1,7 +1,10 @@
 @font-face{font-family:"Host Grotesk";src:url(fonts/host-grotesk.woff2) format("woff2");font-weight:300 800;font-display:swap}
-/* Arial ajustada para ocupar o mesmo espaço enquanto a fonte carrega: o título não muda de linha */
-@font-face{font-family:"Host reserva";src:local("Arial");font-weight:300 599;size-adjust:104%}
-@font-face{font-family:"Host reserva";src:local("Arial Bold"),local("Arial");font-weight:600 800;size-adjust:94%}
+/* Fontes reserva ajustadas para ocupar o mesmo espaço enquanto a Host Grotesk carrega: o título não muda de linha.
+   A primeira cobre Windows, macOS, iOS e Linux; a segunda, Android, que não tem Arial */
+@font-face{font-family:"Host reserva";src:local("Arial"),local("ArialMT"),local("Liberation Sans");font-weight:300 599;size-adjust:103%}
+@font-face{font-family:"Host reserva";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold");font-weight:600 800;size-adjust:94%}
+@font-face{font-family:"Host reserva Android";src:local("Roboto"),local("Roboto-Regular");font-weight:300 599;size-adjust:103%}
+@font-face{font-family:"Host reserva Android";src:local("Roboto"),local("Roboto-Regular");font-weight:600 800;size-adjust:101%}
 
 :root{
   color-scheme:light;
@@ -17,7 +20,7 @@
   /* proporção áurea: 38,2% e 61,8%. Toda seção de duas colunas usa um destes dois eixos */
   --abre:1fr 1.618fr;
   --fecha:1.618fr 1fr;
-  --sans:"Host Grotesk","Host reserva",Arial,Helvetica,sans-serif;
+  --sans:"Host Grotesk","Host reserva","Host reserva Android",Arial,Helvetica,sans-serif;
   --mono:ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;min-width:0}
@@ -246,7 +249,7 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .spec{position:relative;margin-block:clamp(58px,5vw,74px) 48px}
 .spec span{position:absolute;left:max(var(--gut),calc((100vw - 1360px)/2 + var(--gut)));font-size:15px;font-weight:600;line-height:1}
 .spec span:first-child{top:-26px}.spec span:last-child{bottom:-26px}
-#wave{display:block;width:100%;height:clamp(180px,20vw,280px);cursor:pointer}
+#wave{display:block;width:100%;height:clamp(200px,21.5vw,304px);cursor:pointer}
 /* barra do player: meia-lua colada na borda esquerda, tempo no fim */
 .player{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px clamp(20px,2.4vw,36px);min-height:84px;border-block:1.5px solid var(--ink);padding-left:max(108px,calc((100vw - 1360px)/2 + var(--gut)));padding-right:max(var(--gut),calc((100vw - 1360px)/2 + var(--gut)))}
 #play{position:absolute;left:0;top:0;bottom:0;width:88px;padding:0 6px 0 0;border:0;border-radius:0 44px 44px 0;background:var(--ink);color:var(--paper);cursor:pointer;display:grid;place-items:center;transition:width .22s cubic-bezier(.33,0,.2,1)}

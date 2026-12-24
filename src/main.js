@@ -3,7 +3,9 @@ const CAMPO = '#1d46ff', ERRO = '#ff8a6b', NOITE = '#0a0b0f', BRANCO = '#fff';
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 const BASE = new URL('.', document.currentScript.src).href; // de onde vêm os arquivos de áudio, em qualquer página
 const rand = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-let cleanup = [];
+let cleanup = [], life = new AbortController();
+// todo ouvinte passa por aqui; portfolioDestroy solta todos juntos, e chamar portfolioInit de novo não duplica nada
+const hear = (el, type, fn, opts) => el.addEventListener(type, fn, { ...opts, signal: life.signal });
 
 /* ---------- alfabeto de pixels do nome ---------- */
 const GLYPHS = {
@@ -88,8 +90,8 @@ function wordmark(cv) {
     }
     kick();
   };
-  cv.addEventListener('pointermove', hit);
-  cv.addEventListener('pointerdown', hit);
+  hear(cv, 'pointermove', hit);
+  hear(cv, 'pointerdown', hit);
   const ro = new ResizeObserver(size);
   ro.observe(cv);
   cleanup.push(() => { ro.disconnect(); cancelAnimationFrame(raf); });
@@ -154,13 +156,13 @@ function peek() {
     const l = [Math.max(-3, Math.min(3, Math.round(x / (b.width / 5)))), Math.max(-1, Math.min(1, Math.round(y / (b.height / 2))))];
     if (l[0] !== look[0] || l[1] !== look[1]) { look = l; kick(); }
   };
-  a.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { wake(); aim(e); } });
-  a.addEventListener('pointermove', aim);
-  a.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(700); });
-  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { look = [0, 1]; wake(); } });
-  a.addEventListener('blur', () => sleep(200));
-  a.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch' && !a.classList.contains('awake'); });
-  a.addEventListener('click', e => { if (touch) { e.preventDefault(); touch = false; look = [0, 1]; wake(); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
+  hear(a, 'pointerenter', e => { if (e.pointerType !== 'touch') { wake(); aim(e); } });
+  hear(a, 'pointermove', aim);
+  hear(a, 'pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(700); });
+  hear(a, 'focus', () => { if (a.matches(':focus-visible')) { look = [0, 1]; wake(); } });
+  hear(a, 'blur', () => sleep(200));
+  hear(a, 'pointerdown', e => { touch = e.pointerType === 'touch' && !a.classList.contains('awake'); });
+  hear(a, 'click', e => { if (touch) { e.preventDefault(); touch = false; look = [0, 1]; wake(); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
   const size = () => {
     const d = Math.min(devicePixelRatio || 1, 3), b = cv.getBoundingClientRect();
     W = cv.width = Math.round(b.width * d); H = cv.height = Math.round(b.height * d); last = 0;
@@ -175,7 +177,10 @@ function peek() {
     if (document.hidden || r.bottom < 60 || r.top > innerHeight) return;
     to(.55); hint = setTimeout(() => { if (!a.classList.contains('awake')) to(0); }, 620);
   }, 8600);
-  cleanup.push(() => { ro.disconnect(); cancelAnimationFrame(raf); [shut, hint, ...steps].forEach(clearTimeout); });
+  cleanup.push(() => {
+    ro.disconnect(); cancelAnimationFrame(raf); [shut, hint, ...steps].forEach(clearTimeout);
+    cv.remove(); a.classList.remove('eye', 'awake'); text.querySelectorAll('b,span').forEach(e => { e.textContent = e.textContent; });
+  });
 }
 
 /* ---------- a última palavra do título ----------
@@ -237,7 +242,7 @@ function headline(pt) {
   };
   const stop = () => { if (raf) rest(0); clearTimeout(timer); timer = 0; done = true; };
 
-  btn.addEventListener('click', () => {
+  hear(btn, 'click', () => {
     clearTimeout(timer); done = true;
     if (raf) return rest(0); // no meio da geração, o clique para
     const i = (at + 1) % WORDS.length;
@@ -262,22 +267,22 @@ function headline(pt) {
   const ro = new ResizeObserver(fit);
   ro.observe(box); fit();
   document.fonts?.ready.then(fit);
-  document.addEventListener('visibilitychange', hide);
-  calm.addEventListener('change', still);
-  for (const e of ['pointerdown', 'focusin']) acts.addEventListener(e, stop);
+  hear(document, 'visibilitychange', hide);
+  hear(calm, 'change', still);
+  for (const e of ['pointerdown', 'focusin']) hear(acts, e, stop);
   cleanup.push(() => {
     clearTimeout(timer); cancelAnimationFrame(raf); raf = 0; io.disconnect(); ro.disconnect();
-    document.removeEventListener('visibilitychange', hide); calm.removeEventListener('change', still);
     rest(0); btn.remove(); status.remove();
   });
 }
 
 function radios(box, name, items, value, onChange) {
+  box.querySelectorAll('.pick').forEach(e => e.remove());
   const div = document.createElement('div');
   div.className = 'pick';
   div.innerHTML = items.map(([v, label]) =>
     `<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}"${v === value ? ' checked' : ''}>${label}</label>`).join('');
-  div.addEventListener('change', e => onChange(e.target.value));
+  hear(div, 'change', e => onChange(e.target.value));
   box.append(div);
 }
 
@@ -569,17 +574,17 @@ function signature(pt) {
   const prog = document.getElementById('dots');
   prog.innerHTML = '<i></i>'.repeat(N + 2);
   [...jump.children, ...prog.children].forEach((b, i) => b.style.setProperty('--n', i % (N + 2))); // no celular o trilho vira uma fila de quadradinhos
-  jump.addEventListener('click', e => {
+  hear(jump, 'click', e => {
     const b = e.target.closest('button');
     if (!b) return;
     const i = [...jump.children].indexOf(b);
     scrollTo({ top: scrollY + run.getBoundingClientRect().top - top() + room() * (i ? i * 3 - 2 : 0) / LAST });
   });
-  addEventListener('scroll', onScroll, { passive: true });
+  hear(window, 'scroll', onScroll, { passive: true });
   size(); pick();
   const ro = new ResizeObserver(() => { size(); onScroll(); });
   ro.observe(svg);
-  cleanup.push(() => { removeEventListener('scroll', onScroll); ro.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(wait); });
+  cleanup.push(() => { ro.disconnect(); cancelAnimationFrame(raf); cancelAnimationFrame(wait); });
 }
 
 /* ---------- a linha da empresa: onde a IA roda e o que sai ----------
@@ -608,62 +613,26 @@ function where(pt) {
 }
 
 /* ---------- a ligação, com o áudio de verdade ----------
-   Toca assets/voz/<idioma>.mp3. O desenho é calculado aqui, no navegador, a partir das duas vozes separadas
-   (<idioma>-agente.mp3 e <idioma>-cliente.mp3): cada coluna é um instante, cada linha uma faixa de frequência.
-   Para trocar a gravação: substitua os três arquivos do idioma e acerte os tempos e as falas em CALLS. */
+   Toca assets/voz/<idioma>.mp3. O desenho vem pronto em <idioma>.json, calculado das duas vozes separadas por
+   scripts/espectro.mjs: cada coluna é um instante, cada linha uma faixa de frequência.
+   Para trocar a gravação: veja "Trocar as vozes" no README. */
 const BANDS = 14;
-function fft(re, im) {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
-    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
-    for (let i = 0; i < n; i += len) {
-      let cr = 1, ci = 0;
-      for (let k = 0; k < len / 2; k++) {
-        const a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
-        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
-        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
-      }
-    }
-  }
-}
-/* amostras -> energia em dB por quadro de 20 ms e por faixa. As faixas vão de 110 Hz a 7 kHz, seis oitavas em BANDS linhas. */
-function bands(x, sr) {
-  const N = 1024, hop = Math.round(sr * .02), frames = Math.ceil(x.length / hop), out = new Float32Array(frames * BANDS);
-  const re = new Float32Array(N), im = new Float32Array(N), win = Float32Array.from({ length: N }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / N));
-  const edge = Array.from({ length: BANDS + 1 }, (_, b) => Math.round(110 * 2 ** (b * 6 / BANDS) * N / sr));
-  for (let f = 0; f < frames; f++) {
-    for (let i = 0, k = f * hop - N / 2; i < N; i++, k++) { re[i] = k >= 0 && k < x.length ? x[k] * win[i] : 0; im[i] = 0; }
-    fft(re, im);
-    for (let b = 0; b < BANDS; b++) {
-      let p = 0;
-      for (let i = edge[b]; i < Math.max(edge[b] + 1, edge[b + 1]); i++) p += re[i] * re[i] + im[i] * im[i];
-      out[f * BANDS + b] = 10 * Math.log10(p + 1e-12);
-    }
-  }
-  return out;
-}
 
 function call(pt) {
   const L = (a, b) => pt ? a : b, WHO = [L('Agente', 'Agent'), L('Cliente', 'Customer')];
   // falas na ordem da ligação (agente, cliente, agente...), com início e fim em segundos
   const CALLS = {
-    pt: { name: 'Português', dur: 19.55, t: [[.25, 3.92], [4.27, 6.45], [6.85, 11.63], [11.35, 13.67], [14.37, 17.92], [18.27, 19.2]],
-      say: ['Oi, aqui é a assistente virtual da seguradora. Com quem eu falo?', 'É o Marcos. Quero mudar o dia do boleto.', 'Claro, Marcos. Para confirmar, me diga os três últimos…', 'Quatro, oito, dois.', 'Obrigada. Posso mudar o vencimento para o dia dez?', 'Pode, sim.'] },
-    en: { name: 'English', dur: 17.36, t: [[.25, 3.77], [4.12, 6.96], [7.36, 10.9], [10.62, 12.24], [12.94, 15.6], [15.95, 17.01]],
-      say: ['Hi, this is the insurer’s virtual assistant. Who am I speaking with?', 'It’s Marcos. I’d like to change my payment date.', 'Sure, Marcos. To confirm, please tell me the last three…', 'Four, eight, two.', 'Thank you. Shall I move the due date to the tenth?', 'Yes, please.'] },
-    es: { name: 'Español', dur: 17.8, t: [[.25, 4.16], [4.51, 6.71], [7.11, 10.76], [10.48, 12.16], [12.86, 15.76], [16.11, 17.45]],
-      say: ['Hola, soy la asistente virtual de la aseguradora. ¿Con quién hablo?', 'Soy Marcos. Quiero cambiar la fecha de pago.', 'Claro, Marcos. Para confirmar, dígame los tres últimos…', 'Cuatro, ocho, dos.', 'Gracias. ¿Cambio el vencimiento al día diez?', 'Sí, por favor.'] },
+    pt: { name: 'Português', dur: 23.82, t: [[.25, 3.92], [4.27, 6.45], [6.85, 11.63], [11.35, 13.67], [14.37, 17.92], [18.27, 19.2], [19.62, 23.42]],
+      say: ['Oi, aqui é a assistente virtual da seguradora. Com quem eu falo?', 'É o Marcos. Quero mudar o dia do boleto.', 'Claro, Marcos. Para confirmar, me diga os três últimos…', 'Quatro, oito, dois.', 'Obrigada. Posso mudar o vencimento para o dia dez?', 'Pode, sim.', 'Pronto, ficou para o dia dez. A sua empresa agradece. Até logo!'] },
+    en: { name: 'English', dur: 21.27, t: [[.25, 3.77], [4.12, 6.96], [7.36, 10.9], [10.62, 12.24], [12.94, 15.6], [15.95, 17.01], [17.43, 20.87]],
+      say: ['Hi, this is the insurer’s virtual assistant. Who am I speaking with?', 'It’s Marcos. I’d like to change my payment date.', 'Sure, Marcos. To confirm, please tell me the last three…', 'Four, eight, two.', 'Thank you. Shall I move the due date to the tenth?', 'Yes, please.', 'Done, it’s set for the tenth. Your company says thank you. Goodbye!'] },
+    es: { name: 'Español', dur: 23.04, t: [[.25, 4.16], [4.51, 6.71], [7.11, 10.76], [10.48, 12.16], [12.86, 15.76], [16.11, 17.45], [17.87, 22.64]],
+      say: ['Hola, soy la asistente virtual de la aseguradora. ¿Con quién hablo?', 'Soy Marcos. Quiero cambiar la fecha de pago.', 'Claro, Marcos. Para confirmar, dígame los tres últimos…', 'Cuatro, ocho, dos.', 'Gracias. ¿Cambio el vencimiento al día diez?', 'Sí, por favor.', 'Listo, queda para el día diez. Su empresa se lo agradece. ¡Hasta luego!'] },
   };
   const cv = document.getElementById('wave'), ctx = cv.getContext('2d'), audio = document.getElementById('voz');
   const ol = document.getElementById('turns'), cap = document.getElementById('cap'), time = document.getElementById('time'), play = document.getElementById('play');
   const spec = {}, REST = L('Repare quando o cliente fala por cima: o agente para na hora.', 'Listen for the customer talking over the agent: it stops at once.');
-  let tongue = pt ? 'pt' : 'en', cur = 3, pos = -1, raf = 0, grid = null;
+  let tongue = pt ? 'pt' : 'en', cur = 3, pos = -1, raf = 0, grid = null, since = 0;
   audio.controls = false; audio.hidden = true; play.hidden = false;
   const face = on => { play.classList.toggle('on', on); play.setAttribute('aria-label', on ? L('Pausar', 'Pause') : L('Tocar', 'Play')); };
   const clock = s => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -676,24 +645,13 @@ function call(pt) {
   };
   const fail = msg => { cap.setAttribute('role', 'status'); cap.removeAttribute('lang'); cap.textContent = msg; document.getElementById('talk').open = true; };
 
-  const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const stem = async url => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(url);
-    const buf = await new Promise(async (ok, no) => { const p = new AC(1, 1, 44100).decodeAudioData(await res.arrayBuffer(), ok, no); if (p) p.then(ok, no); });
-    let x = buf.getChannelData(0), sr = buf.sampleRate;
-    if (sr > 32000) { const y = new Float32Array(x.length >> 1); for (let i = 0; i < y.length; i++) y[i] = (x[2 * i] + x[2 * i + 1]) / 2; x = y; sr /= 2; }
-    return bands(x, sr);
-  };
   const load = async t => {
-    if (t in spec || !AC) return;
+    if (t in spec) return;
     spec[t] = null;
     try {
-      const both = await Promise.all(['agente', 'cliente'].map(w => stem(`${BASE}assets/voz/${t}-${w}.mp3`)));
-      let top = -Infinity;
-      for (const d of both) for (const v of d) if (v > top) top = v;
-      spec[t] = both.map(d => d.map(v => Math.min(1, Math.max(0, (v - top + 42) / 42)))); // os 42 dB mais fortes viram 0 a 1
-    } catch { spec[t] = null; }
+      const { vozes } = await (await fetch(`${BASE}assets/voz/${t}.json`)).json();
+      spec[t] = vozes.map(v => Float32Array.from(v, c => parseInt(c, 16) / 15)); // um dígito de 0 a f por faixa, a cada 20 ms
+    } catch { delete spec[t]; }
     if (t === tongue) draw();
   };
 
@@ -703,33 +661,41 @@ function call(pt) {
     if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    const { dur, t } = CALLS[tongue], mid = Math.round(h / 2), cell = Math.max(5, Math.min(12, Math.floor((mid - 4) / BANDS)));
+    const { dur, t } = CALLS[tongue], mid = Math.round(h / 2), cell = Math.max(5, Math.min(12, Math.floor((mid - 16) / BANDS)));
     const n = Math.floor(w / cell), x0 = Math.round((w - n * cell) / 2), X = s => x0 + s / dur * n * cell;
+    const live = !audio.paused && !audio.ended && !calm.matches, now = performance.now();
+    // a fala da vez é um balão em pixels: abre a partir da linha do meio, com a ponta virada para o nome de quem fala
+    const who = cur % 2, tall = mid - 12, left = Math.floor(X(t[cur][0])) - 3, wide = Math.ceil(X(t[cur][1]) - X(t[cur][0])) + 6;
+    const pop = live ? 1 - (1 - Math.min(1, (now - since) / 220)) ** 3 : 1, high = Math.max(1, Math.round(tall * pop));
     ctx.fillStyle = CAMPO;
-    ctx.fillRect(Math.floor(X(t[cur][0])) - 3, cur % 2 ? mid : 0, Math.ceil(X(t[cur][1]) - X(t[cur][0])) + 6, mid);
+    ctx.fillRect(left, who ? mid : mid - high, wide, high);
+    for (let i = 0; i < 3 && pop > .7; i++) ctx.fillRect(left, who ? mid + high + i * 4 : mid - high - (i + 1) * 4, 14 - i * 4, 4);
     ctx.fillStyle = BRANCO;
     ctx.fillRect(0, mid - .75, w, 1.5);
     const sp = spec[tongue];
     if (sp) {
       const key = tongue + n;
       if (!grid || grid.key !== key) { // a média de cada faixa dentro de cada coluna
-        const frames = sp[0].length / BANDS;
+        const frames = sp[0].length / BANDS, per = dur / .02; // quadros de 20 ms
         grid = { key, v: sp.map(s => {
           const g = new Float32Array(n * BANDS);
           for (let i = 0; i < n; i++) {
-            const f0 = Math.floor(i / n * frames), f1 = Math.min(frames, Math.max(f0 + 1, Math.floor((i + 1) / n * frames)));
-            for (let b = 0; b < BANDS; b++) { let sum = 0; for (let f = f0; f < f1; f++) sum += s[f * BANDS + b]; g[i * BANDS + b] = sum / (f1 - f0); }
+            const f0 = Math.floor(i / n * per), f1 = Math.min(frames, Math.max(f0 + 1, Math.floor((i + 1) / n * per)));
+            for (let b = 0; b < BANDS; b++) { let sum = 0; for (let f = f0; f < f1; f++) sum += s[f * BANDS + b]; g[i * BANDS + b] = f1 > f0 ? sum / (f1 - f0) : 0; }
           }
           return g;
         }) };
       }
       for (let i = 0; i < n; i++) {
-        ctx.globalAlpha = pos >= 0 && (i + .5) / n * dur > pos ? .3 : 1; // o que ainda não tocou fica apagado
-        for (const who of [0, 1]) for (let b = 0; b < BANDS; b++) {
-          const v = grid.v[who][i * BANDS + b];
+        const at = (i + .5) / n * dur, age = pos - at;
+        ctx.globalAlpha = pos >= 0 && age < 0 ? .3 : 1; // o que ainda não tocou fica apagado
+        // a voz passa: as colunas que acabaram de tocar incham, se afastam da linha e assentam
+        const hit = live && age >= 0 && age < .55 ? (1 - age / .55) ** 2 : 0;
+        for (const voz of [0, 1]) for (let b = 0; b < BANDS; b++) {
+          const v = grid.v[voz][i * BANDS + b];
           if (v < .1) continue;
-          const side = Math.max(2, Math.round((cell - 2) * v ** .6)), o = Math.floor((cell - side) / 2);
-          ctx.fillRect(x0 + i * cell + o, (who ? mid + 4 + b * cell : mid - 4 - (b + 1) * cell) + o, side, side);
+          const side = Math.min(cell + 1, Math.max(2, Math.round((cell - 2) * v ** .6 * (1 + .45 * hit)))), o = (cell - side) / 2, lift = Math.round(hit * v * (3 + b * .9));
+          ctx.fillRect(x0 + i * cell + Math.floor(o), (voz ? mid + 4 + b * cell + lift : mid - 4 - (b + 1) * cell - lift) + Math.floor(o), side, side);
         }
       }
       ctx.globalAlpha = 1;
@@ -737,6 +703,7 @@ function call(pt) {
     if (pos >= 0) ctx.fillRect(Math.round(X(pos)) - 1, 0, 2, h);
   };
   const set = i => {
+    if (i !== cur) since = performance.now();
     cur = i;
     ol.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === i));
     draw();
@@ -766,15 +733,15 @@ function call(pt) {
     set(3); say();
     load(t);
   };
-  const on = (e, f) => audio.addEventListener(e, f);
+  const on = (e, f) => hear(audio, e, f);
   on('play', () => { face(true); cap.removeAttribute('role'); if (!raf) raf = requestAnimationFrame(loop); });
-  on('pause', () => face(false));
+  on('pause', () => { face(false); draw(); });
   on('ended', () => { pos = -1; face(false); set(3); say(); });
   on('seeked', () => { if (audio.paused && pos >= 0) loop(); });
   on('error', () => { if (audio.currentSrc) fail(L('O áudio não carregou. A conversa está escrita abaixo.', 'The audio did not load. The conversation is written below.')); });
-  play.addEventListener('click', () => audio.paused ? go(audio.ended ? 0 : null) : audio.pause());
-  ol.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(CALLS[tongue].t[+b.dataset.i][0]); });
-  cv.addEventListener('click', e => { const b = cv.getBoundingClientRect(); go(Math.max(0, (e.clientX - b.left) / b.width * CALLS[tongue].dur - .05)); });
+  hear(play, 'click', () => audio.paused ? go(audio.ended ? 0 : null) : audio.pause());
+  hear(ol, 'click', e => { const b = e.target.closest('button'); if (b) go(CALLS[tongue].t[+b.dataset.i][0]); });
+  hear(cv, 'click', e => { const b = cv.getBoundingClientRect(); go(Math.max(0, (e.clientX - b.left) / b.width * CALLS[tongue].dur - .05)); });
   radios(document.getElementById('tongues'), 'tongue', Object.keys(CALLS).map(k => [k, `<span aria-hidden="true">${k.toUpperCase()}</span><span class="sr">${CALLS[k].name}</span>`]), tongue, pick);
 
   ol.innerHTML = CALLS[tongue].say.map((s, i) => `<li><button type="button" id="turn-${i}" data-i="${i}"><span>${WHO[i % 2]}</span><span lang="${tongue}">${s}</span></button></li>`).join('');
@@ -816,15 +783,20 @@ function evaluate(pt) {
   render('b');
 }
 
-function init() {
+function destroy() {
   cleanup.forEach(f => f());
   cleanup = [];
+  life.abort();
+  life = new AbortController();
+}
+function init() {
+  destroy();
   const pt = document.documentElement.lang.startsWith('pt');
   const home = document.getElementById('mark');
   if (home) { wordmark(home); headline(pt); peek(); signature(pt); where(pt); call(pt); evaluate(pt); }
   const menu = document.querySelector('.menu');
-  menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });
-  menu.addEventListener('keydown', e => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); } });
+  hear(menu, 'click', e => { if (e.target.closest('a')) menu.open = false; });
+  hear(menu, 'keydown', e => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); } });
   /* VLibras (gov.br): traduz o texto da página para Libras. Nada é baixado antes de a pessoa pedir;
      se ela já deixou o tradutor aberto, ele volta sozinho nas outras páginas. */
   const libras = [...document.querySelectorAll('[data-libras]')];
@@ -840,7 +812,7 @@ function init() {
     };
     document.head.append(s);
   };
-  libras.forEach(b => { b.hidden = false; b.setAttribute('aria-live', 'polite'); b.addEventListener('click', openLibras); });
+  libras.forEach(b => { b.hidden = false; b.setAttribute('aria-live', 'polite'); hear(b, 'click', openLibras); });
   try { if (libras.length && localStorage['@vlibras-widget']?.includes('"isOpen":true')) openLibras(); } catch { /* sem armazenamento: só abre quando pedirem */ }
   const up = document.getElementById('up'), story = document.querySelector('.paiv .run');
   let tick = 0;
@@ -850,16 +822,17 @@ function init() {
     up.classList.toggle('on', scrollY > innerHeight * .8 && !(r && r.top < innerHeight * .5 && r.bottom > innerHeight * .9));
   };
   const onScroll = () => { if (!tick) tick = requestAnimationFrame(showUp); };
-  addEventListener('scroll', onScroll, { passive: true });
+  hear(window, 'scroll', onScroll, { passive: true });
   showUp();
-  up.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0 }); document.querySelector('.home').focus({ preventScroll: true }); });
-  cleanup.push(() => { removeEventListener('scroll', onScroll); cancelAnimationFrame(tick); });
-  document.getElementById('copy')?.addEventListener('click', async () => {
+  hear(up, 'click', e => { e.preventDefault(); scrollTo({ top: 0 }); document.querySelector('.home').focus({ preventScroll: true }); });
+  cleanup.push(() => cancelAnimationFrame(tick));
+  hear(document.getElementById('copy') || new EventTarget(), 'click', async () => {
     const out = document.getElementById('copied');
     try { await navigator.clipboard.writeText(document.getElementById('copy').dataset.email); out.textContent = pt ? 'E-mail copiado.' : 'Email copied.'; }
     catch { out.textContent = pt ? 'Não deu para copiar. Selecione o endereço ao lado.' : 'Could not copy. Select the address instead.'; }
   });
 }
 window.portfolioInit = init;
+window.portfolioDestroy = destroy;
 init();
 }
