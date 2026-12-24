@@ -20,7 +20,7 @@ Gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, m
 | Seção PAiV: quem entra, quebra e conserta em cada etapa | `STAGES` na função `signature`, em `src/main.js` |
 | Seção "O que o agente pode saber": as três posições | textos com `data-v` em `#peri` e `#tell`, no `src/template.html` |
 | Dados da demo de avaliação | função `evaluate`, em `src/main.js` |
-| Ligação da seção de voz: falas e tempos | `CALLS` na função `call`, em `src/main.js` |
+| Player da seção de voz: falas, legenda e tempos | `CALLS` na função `call`, em `src/main.js` |
 | Ligação da seção de voz: áudio | `src/assets/voz/`: para cada idioma, `pt.mp3` (o que toca), `pt-agente.mp3` e `pt-cliente.mp3` (as vozes separadas, usadas só para desenhar o espectro) |
 | Para onde vai o botão "Agendar uma demo" | seção `#contato` em `src/template.html`; o e-mail sai de `src/site.json` |
 | Cores | topo de `src/style.css` |

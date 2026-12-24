@@ -58,6 +58,7 @@
       </div>
       <div>
         <p>[[Cansado de só prometer a revolução de IA na sua empresa?||Tired of only promising the AI revolution at your company?]]</p>
+        <p class="calma">[[Não se preocupe mais com isso.||Stop worrying about it.]]</p>
       </div>
     </div>
   </div>
@@ -171,16 +172,17 @@
     <canvas id="wave" role="img" aria-label="[[Espectro do áudio de uma ligação: o cliente começa a falar antes de o agente terminar a frase||Audio spectrum of a call: the customer starts talking before the agent finishes]]"></canvas>
     <span>[[Cliente||Customer]]</span>
   </div>
+  <div class="player">
+    <button id="play" type="button" hidden aria-label="[[Tocar||Play]]"><span aria-hidden="true"><i></i><i></i></span></button>
+    <fieldset id="tongues"><legend class="sr">[[Idioma do áudio||Audio language]]</legend></fieldset>
+    <p id="cap"></p>
+    <p id="time"></p>
+    <audio id="voz" controls preload="none" src="{{base}}assets/voz/[[pt||en]].mp3"></audio>
+  </div>
   <div class="wrap">
-    <div class="call">
-      <ol id="turns"></ol>
-      <div class="callside">
-        <fieldset id="tongues"><legend>[[Idioma da ligação||Call language]]</legend></fieldset>
-        <button class="btn solid" id="play" type="button">[[Ouvir a ligação||Play the call]]</button>
-        <audio id="voz" controls preload="none" src="{{base}}assets/voz/[[pt||en]].mp3"></audio>
-        <p id="note" aria-live="polite"></p>
-        <p class="fine">[[Ligação encenada, com vozes sintéticas. Cada coluna de quadradinhos é um instante do áudio que toca. Cada linha é uma faixa de frequência, dos graves no centro aos agudos nas bordas.||Staged call with synthetic voices. Each column of squares is an instant of the audio that plays. Each row is a frequency band, from lows at the centre to highs at the edges.]]</p>
-      </div>
+    <div class="under">
+      <details id="talk"><summary>[[Ver a conversa||Read the conversation]]</summary><ol id="turns"></ol></details>
+      <p class="fine">[[Encenação com vozes sintéticas. Cada quadradinho é uma faixa de frequência do áudio, dos graves no centro aos agudos nas bordas.||Staged, with synthetic voices. Each square is a frequency band of the audio, from lows at the centre to highs at the edges.]]</p>
     </div>
     <div class="demo">
       <p>[[Eu já fiz isso. Quer ver funcionando no seu caso?||I have done this. Want to see it working on your case?]]</p>

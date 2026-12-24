@@ -569,19 +569,21 @@ function call(pt) {
     es: { name: 'Español', dur: 17.8, t: [[.25, 4.16], [4.51, 6.71], [7.11, 10.76], [10.48, 12.16], [12.86, 15.76], [16.11, 17.45]],
       say: ['Hola, soy la asistente virtual de la aseguradora. ¿Con quién hablo?', 'Soy Marcos. Quiero cambiar la fecha de pago.', 'Claro, Marcos. Para confirmar, dígame los tres últimos…', 'Cuatro, ocho, dos.', 'Gracias. ¿Cambio el vencimiento al día diez?', 'Sí, por favor.'] },
   };
-  const NOTES = [
-    L('O agente se identifica e espera.', 'The agent introduces itself and waits.'),
-    L('Nome e pedido chegam na mesma frase.', 'Name and request arrive in one sentence.'),
-    L('O agente ainda está no meio da frase.', 'The agent is still mid-sentence.'),
-    L('O cliente fala por cima. O agente para na hora e aproveita o que ouviu.', 'The customer talks over it. The agent stops at once and uses what it heard.'),
-    L('Antes de mudar qualquer coisa, ele confirma.', 'Before changing anything, it confirms.'),
-    L('Só depois do sim a mudança acontece.', 'Only after the yes does the change happen.'),
-  ];
   const cv = document.getElementById('wave'), ctx = cv.getContext('2d'), audio = document.getElementById('voz');
-  const ol = document.getElementById('turns'), note = document.getElementById('note'), play = document.getElementById('play');
-  const label = play.textContent, spec = {};
+  const ol = document.getElementById('turns'), cap = document.getElementById('cap'), time = document.getElementById('time'), play = document.getElementById('play');
+  const spec = {}, REST = L('Repare quando o cliente fala por cima: o agente para na hora.', 'Listen for the customer talking over the agent: it stops at once.');
   let tongue = pt ? 'pt' : 'en', cur = 3, pos = -1, raf = 0, grid = null;
-  audio.controls = false;
+  audio.controls = false; audio.hidden = true; play.hidden = false;
+  const face = on => { play.classList.toggle('on', on); play.setAttribute('aria-label', on ? L('Pausar', 'Pause') : L('Tocar', 'Play')); };
+  const clock = s => `${s / 60 | 0}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const say = () => { // legenda da fala que toca e tempo; em repouso, o que reparar
+    const c = CALLS[tongue], now = `${clock(Math.max(0, pos))}<span> / ${clock(c.dur)}</span>`;
+    if (time.innerHTML !== now) time.innerHTML = now;
+    cap.lang = pos < 0 ? '' : tongue;
+    const line = pos < 0 ? REST : `<b>${WHO[cur % 2]}</b>${c.say[cur]}`;
+    if (cap.innerHTML !== line) cap.innerHTML = line;
+  };
+  const fail = msg => { cap.setAttribute('role', 'status'); cap.removeAttribute('lang'); cap.textContent = msg; document.getElementById('talk').open = true; };
 
   const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   const stem = async url => {
@@ -646,42 +648,43 @@ function call(pt) {
   const set = i => {
     cur = i;
     ol.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === i));
-    note.textContent = NOTES[i];
     draw();
   };
   const loop = () => {
     raf = 0;
+    if (audio.ended) return; // no fim, volta ao repouso
     pos = audio.currentTime;
     let i = 0;
     CALLS[tongue].t.forEach(([s], k) => { if (pos >= s) i = k; });
     if (i !== cur) set(i); else draw();
+    say();
     if (!audio.paused && !audio.ended) raf = requestAnimationFrame(loop);
   };
   const go = from => {
     if (from != null) audio.currentTime = from;
     const p = audio.play();
-    if (p) p.catch(() => { note.textContent = L('O navegador não deixou tocar o áudio. A conversa está escrita ao lado.', 'The browser did not allow the audio to play. The conversation is written beside it.'); });
+    if (p) p.catch(e => { if (e.name !== 'AbortError') fail(L('O navegador não deixou tocar o áudio. A conversa está escrita abaixo.', 'The browser did not allow the audio to play. The conversation is written below.')); });
   };
   const pick = t => {
     audio.pause();
     cancelAnimationFrame(raf); raf = 0;
     tongue = t; pos = -1; grid = null;
     audio.src = `${BASE}assets/voz/${t}.mp3`;
-    play.textContent = label;
+    face(false);
     ol.innerHTML = CALLS[t].say.map((s, i) => `<li><button type="button" id="turn-${i}" data-i="${i}"><span>${WHO[i % 2]}</span><span lang="${t}">${s}</span></button></li>`).join('');
-    set(3);
+    set(3); say();
     load(t);
   };
   const on = (e, f) => audio.addEventListener(e, f);
-  on('play', () => { play.textContent = L('Pausar', 'Pause'); note.removeAttribute('aria-live'); if (!raf) raf = requestAnimationFrame(loop); });
-  on('pause', () => { if (!audio.ended) play.textContent = pos > 0 ? L('Continuar', 'Resume') : label; note.setAttribute('aria-live', 'polite'); });
-  on('ended', () => { pos = -1; play.textContent = label; draw(); });
+  on('play', () => { face(true); cap.removeAttribute('role'); if (!raf) raf = requestAnimationFrame(loop); });
+  on('pause', () => face(false));
+  on('ended', () => { pos = -1; face(false); set(3); say(); });
   on('seeked', () => { if (audio.paused && pos >= 0) loop(); });
-  on('error', () => { if (audio.currentSrc) note.textContent = L('O áudio não carregou. A conversa está escrita ao lado.', 'The audio did not load. The conversation is written beside it.'); });
+  on('error', () => { if (audio.currentSrc) fail(L('O áudio não carregou. A conversa está escrita abaixo.', 'The audio did not load. The conversation is written below.')); });
   play.addEventListener('click', () => audio.paused ? go(audio.ended ? 0 : null) : audio.pause());
   ol.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(CALLS[tongue].t[+b.dataset.i][0]); });
   cv.addEventListener('click', e => { const b = cv.getBoundingClientRect(); go(Math.max(0, (e.clientX - b.left) / b.width * CALLS[tongue].dur - .05)); });
-  radios(document.getElementById('tongues'), 'tongue', Object.keys(CALLS).map(k => [k, CALLS[k].name]), tongue, pick);
+  radios(document.getElementById('tongues'), 'tongue', Object.keys(CALLS).map(k => [k, `<span aria-hidden="true">${k.toUpperCase()}</span><span class="sr">${CALLS[k].name}</span>`]), tongue, pick);
 
   ol.innerHTML = CALLS[tongue].say.map((s, i) => `<li><button type="button" id="turn-${i}" data-i="${i}"><span>${WHO[i % 2]}</span><span lang="${tongue}">${s}</span></button></li>`).join('');
   audio.src = `${BASE}assets/voz/${tongue}.mp3`;
@@ -690,7 +693,7 @@ function call(pt) {
   const ro = new ResizeObserver(draw);
   ro.observe(cv);
   cleanup.push(() => { audio.pause(); near.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); });
-  set(cur);
+  set(cur); say();
 }
 
 /* ---------- demo: avaliação caso a caso ---------- */
