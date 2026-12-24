@@ -173,7 +173,7 @@ function headline(pt) {
     if (!seen && raf) stop();
     else if (seen && !done && !timer) timer = setTimeout(auto, Math.max(0, START - (performance.now() - born)));
   }, { threshold: .6 });
-  const born = performance.now(), acts = document.querySelector('.hero .acts');
+  const born = performance.now(), acts = document.querySelector('.dock');
   const hide = () => { if (document.hidden && raf) stop(); }, still = () => { if (calm.matches && raf) stop(); };
   io.observe(h1);
   const ro = new ResizeObserver(fit);
