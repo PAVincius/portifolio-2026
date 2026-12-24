@@ -257,6 +257,7 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 #turns [aria-current=true],#turns [aria-current=true]:hover{background:var(--ink);color:var(--paper)}
 
 /* avaliação */
+@media(min-width:1081px){#judge{position:sticky;top:92px}} /* acompanha a leitura da coluna ao lado */
 #versions{padding:20px}
 #grid{border-top:1.5px solid var(--ink);padding:20px;display:grid;gap:14px}
 #grid p{display:grid;grid-template-columns:116px minmax(0,1fr) 54px;gap:14px;align-items:center;font-size:16px;font-weight:500}
