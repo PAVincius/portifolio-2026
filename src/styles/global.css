@@ -26,7 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 /* Sobre campo azul ou escuro, tinta e papel trocam de lugar */
 .top,.hero,.serve,.talk,footer{--ink:#fff;--paper:var(--campo);background:var(--campo);color:var(--ink)}
-.act,.path,.photo{--ink:#fff;--paper:var(--noite);background:var(--noite);color:var(--ink)}
+.act,.path{--ink:#fff;--paper:var(--noite);background:var(--noite);color:var(--ink)}
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--sans);overflow-x:clip}
 ::selection{background:var(--erro);color:var(--noite)}
@@ -394,7 +394,8 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 /* sobre */
 .about{display:grid;grid-template-columns:var(--abre)}
 .photo{position:relative;min-height:520px;overflow:hidden}
-.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%} /* a foto tem fundo branco, como a página: sem moldura */
+@media(min-width:641px) and (max-width:1080px){.photo img{top:auto;height:auto;max-height:100%;aspect-ratio:1/2}} /* coluna estreita: a foto encosta embaixo e não corta o rosto */
 .photo svg{position:absolute;inset:0;width:100%;height:100%}
 .photo p{position:absolute;left:20px;bottom:20px;background:var(--ink);color:var(--paper);padding:8px 14px;font-size:15px;font-weight:500}
 .bio{padding:clamp(48px,6vw,104px) max(var(--gut),calc((100vw - 1360px)/2 + var(--gut))) clamp(48px,6vw,104px) clamp(24px,5vw,88px)}

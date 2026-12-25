@@ -1,11 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import foto from '../assets/foto.webp';
+import foto from '../assets/foto.jpg';
 import { idioma } from '../lib/i18n';
 const { t } = idioma(Astro.currentLocale);
 ---
 <section class="about" id="sobre">
-  <div class="photo"><Image src={foto} widths={[640, 960, 1400]} sizes="(max-width: 480px) 125vw, 880px" quality={72} alt={t('Retrato de Vinícius Araújo', 'Portrait of Vinícius Araújo')} /></div>
+  <div class="photo"><Image src={foto} widths={[640, 860, 1086]} sizes="(max-width: 640px) 100vw, 740px" quality={72} alt={t('Retrato de Vinícius Araújo', 'Portrait of Vinícius Araújo')} /></div>
   <div class="bio">
     <h2>{t('Sobre mim', 'About me')}</h2>
     <p>{t('Sou Vinícius Prates Araújo. Programo desde 2019, com os últimos dois anos focados em IA. Desde o ensino médio, fanático em trazer o melhor do mundo acadêmico para produtos extraordinários no mercado.', 'I’m Vinícius Prates Araújo. I’ve been building software since 2019, with the last two years focused on AI. Since high school, I’ve been fanatical about bringing the best of the academic world into extraordinary products on the market.')}</p>
