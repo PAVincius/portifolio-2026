@@ -42,11 +42,13 @@ npm run dev
 | Para onde vai o botão "Agendar uma demo" | `src/components/Contato.astro`; o e-mail sai de `src/site.json` |
 | Fundo de pixels da abertura e o convite | texto em `#peek`, no `src/components/Abertura.astro`; desenho em `src/scripts/fundo.js` |
 | Cores | topo de `src/styles/global.css` |
-| Foto do "Sobre mim" | `src/assets/foto.webp`, ampliada de um original de 400 px. Para trocar, salve por cima com pelo menos 1400 px; os tamanhos menores saem sozinhos |
+| Foto do "Sobre mim" | `src/assets/foto.jpg`. Para trocar, salve por cima com pelo menos 1400 px de altura; os tamanhos menores saem sozinhos |
 
 `npm run previa` gera `preview/`, uma página só com as quatro telas embutidas, para mostrar antes de publicar.
 
 As imagens de compartilhamento são `public/assets/og-pt.png` e `og-en.png`. Se mudar a frase principal, refaça as duas.
+
+O ícone do site sai de `src/icone.svg`. Se mudar o desenho, rode `node scripts/icones.mjs`, que refaz os arquivos em `public/`.
 
 Fonte: Host Grotesk, licença OFL (`src/fonts/OFL-host-grotesk.txt`).
 
@@ -66,7 +68,7 @@ Os scripts de `medicao/` precisam só do Playwright (`npm i -D playwright`). A v
 | Comando | O que prova |
 |---|---|
 | `node medicao/tempo.mjs referencia dist` | Primeira pintura, nome desenhado, bloqueio e peso em um celular simulado |
-| `node medicao/imagens.mjs referencia dist` | 16 capturas iguais pixel a pixel (4 páginas em 4 larguras) |
+| `node medicao/imagens.mjs referencia dist "#wave,canvas"` | 16 capturas iguais pixel a pixel (4 páginas em 4 larguras), sem os fundos de pixels, que mudam a cada abertura |
 | `node medicao/micro.mjs` | Cada micro-animação, com e sem movimento reduzido |
 | `node medicao/voz.mjs` | O player toca, se despede e volta ao repouso nos três idiomas |
 | `node medicao/vida.mjs` | A página pode ser montada várias vezes sem duplicar botão nem áudio |
