@@ -27,7 +27,7 @@ npm run dev
 
 | O quê | Onde |
 |---|---|
-| Domínio, e-mail, LinkedIn, GitHub | `src/site.json` |
+| Domínio, e-mail, LinkedIn, GitHub | `src/site.json` (se o domínio mudar, troque também em `vercel.json`) |
 | Número do WhatsApp | `whatsapp` em `src/site.json`, só dígitos com o 55 na frente; vazio, o botão não aparece no site |
 | Habilidades de cada trabalho (página da trilha) | `src/trilha.json` |
 | Textos | o componente da seção em `src/components/`, no formato `t('português', 'inglês')` |
