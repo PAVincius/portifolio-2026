@@ -1,0 +1,42 @@
+---
+import { idioma } from '../lib/i18n';
+const { t } = idioma(Astro.currentLocale);
+---
+<section class="know" id="saber">
+  <div class="wrap">
+    <div class="head">
+      <h2>{t('O que o agente pode saber', 'What the agent can know')}</h2>
+      <p>{t('Controle de conteúdo é controle da sua IA de verdade, mesmo sem internet. Monto a arquitetura inteira, do documento ao modelo, onde a regra da sua empresa exigir.', 'Controlling the content is what really puts you in control of your AI, even with no internet. I build the whole architecture, from document to model, wherever your company’s rules require.')}</p>
+    </div>
+    <fieldset id="where"><legend>{t('Onde a IA da sua empresa roda', 'Where your company’s AI runs')}</legend></fieldset>
+    <div class="peri" id="peri" data-at="nuvem">
+      <div class="edge"><p class="sw"><span data-v="nuvem">{t('A conta da sua empresa na nuvem', 'Your company’s cloud account')}</span><span data-v="casa">{t('O data center da sua empresa', 'Your company’s data centre')}</span><span data-v="fora">{t('Rede isolada, sem internet', 'Isolated network, no internet')}</span></p></div>
+      <ol>
+        <li><h3>{t('Conteúdo', 'Content')}</h3><p>{t('Cada documento tem versão e só entra com o aval do dono.', 'Every document is versioned and enters only with its owner’s approval.')}</p><p class="tool">Docling, PostgreSQL</p></li>
+        <li><h3>{t('Busca', 'Search')}</h3><p>{t('A permissão entra na consulta. O modelo nem recebe o que a pessoa não pode ver.', 'Permission is part of the query. The model never receives what the person may not see.')}</p><p class="tool sw"><span data-v="nuvem">{t('Vertex AI Search ou Qdrant', 'Vertex AI Search or Qdrant')}</span><span data-v="casa fora">{t('Qdrant ou pgvector', 'Qdrant or pgvector')}</span></p></li>
+        <li><h3>{t('Servidor MCP', 'MCP server')}</h3><p>{t('Um lugar só para liberar, negar e registrar cada ferramenta.', 'One place to allow, deny and record every tool.')}</p><p class="tool sw"><span data-v="nuvem casa">{t('OAuth com o login da empresa', 'OAuth with the company login')}</span><span data-v="fora">{t('OAuth com Keycloak, dentro da rede', 'OAuth with Keycloak, inside the network')}</span></p></li>
+        <li><h3>{t('Agente', 'Agent')}</h3><p>{t('Decide, e para quando a ação precisa de aprovação.', 'It decides, and stops when an action needs approval.')}</p><p class="tool">LangGraph</p></li>
+        <li class="mod"><h3>{t('Modelo', 'Model')}</h3><p class="sw"><span data-v="nuvem">{t('Contratado pela conta da empresa, por caminho privado.', 'Contracted by the company’s account, over a private path.')}</span><span data-v="casa">{t('Aberto, na GPU da empresa. A pergunta não sai.', 'Open, on the company’s GPU. The question never leaves.')}</span><span data-v="fora">{t('Aberto, com pesos trazidos para dentro e conferidos.', 'Open, with weights brought inside and verified.')}</span></p><p class="tool sw"><span data-v="nuvem">{t('Vertex AI ou Bedrock', 'Vertex AI or Bedrock')}</span><span data-v="casa fora">{t('vLLM com gpt-oss ou Qwen', 'vLLM with gpt-oss or Qwen')}</span></p></li>
+      </ol>
+      <div class="deck"><h3>{t('Registro', 'Record')}</h3><p>{t('Pergunta, documento, versão, ferramenta e quem aprovou.', 'Question, document, version, tool and who approved it.')}</p><p class="tool">Langfuse</p></div>
+      <div class="deck"><h3>{t('Infraestrutura', 'Infrastructure')}</h3><p>{t('Tudo descrito em código, para o seu time repetir sem mim.', 'All described in code, so your team can repeat it without me.')}</p><p class="tool sw"><span data-v="nuvem">Terraform</span><span data-v="casa">Kubernetes, Terraform</span><span data-v="fora">{t('Kubernetes, espelho interno de imagens', 'Kubernetes, internal image mirror')}</span></p></div>
+    </div>
+    <div class="sw tell" id="tell" aria-live="polite">
+      <dl data-v="nuvem">
+        <div><dt>{t('O que sai', 'What leaves')}</dt><dd>{t('A pergunta e os trechos aprovados, só até o modelo.', 'The question and the approved passages, only as far as the model.')}</dd></div>
+        <div><dt>{t('Onde costuma dar errado', 'Where it usually goes wrong')}</dt><dd>{t('Endpoint privado esconde a rede, não o país. Se a regra exige Brasil, o modelo roda na região e a rota global fica bloqueada.', 'A private endpoint hides the network, not the country. If the rule says Brazil, the model runs in region and the global route is blocked.')}</dd></div>
+        <div><dt>{t('O preço', 'The price')}</dt><dd>{t('Menos operação, mais dependência do provedor.', 'Less to operate, more dependence on the provider.')}</dd></div>
+      </dl>
+      <dl data-v="casa">
+        <div><dt>{t('O que sai', 'What leaves')}</dt><dd>{t('Nada da conversa. Só entra atualização.', 'Nothing from the conversation. Only updates come in.')}</dd></div>
+        <div><dt>{t('Onde costuma dar errado', 'Where it usually goes wrong')}</dt><dd>{t('vLLM e Langfuse mandam telemetria por padrão. É desligar e provar com a saída de rede bloqueada.', 'vLLM and Langfuse send telemetry by default. Turn it off, then prove it with outbound traffic blocked.')}</dd></div>
+        <div><dt>{t('O preço', 'The price')}</dt><dd>{t('GPU e plantão. Uma placa de 80 GB costuma servir um time pequeno.', 'GPUs and an on-call rota. One 80 GB card usually serves a small team.')}</dd></div>
+      </dl>
+      <dl data-v="fora">
+        <div><dt>{t('O que sai', 'What leaves')}</dt><dd>{t('Nada. A rede não tem saída.', 'Nothing. The network has no way out.')}</dd></div>
+        <div><dt>{t('Onde costuma dar errado', 'Where it usually goes wrong')}</dt><dd>{t('Modelo, pacote e correção entram por um espelho interno, com a assinatura conferida. Login e certificado também precisam morar dentro.', 'Models, packages and fixes come in through an internal mirror, with signatures checked. Login and certificates have to live inside too.')}</dd></div>
+        <div><dt>{t('O preço', 'The price')}</dt><dd>{t('O maior custo e a atualização mais lenta. Vale quando a regra manda ou o risco pede.', 'The highest cost and the slowest updates. Worth it when the rule demands it or the risk calls for it.')}</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

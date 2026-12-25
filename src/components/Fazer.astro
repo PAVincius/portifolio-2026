@@ -1,0 +1,33 @@
+---
+import vozPt from '../assets/voz/pt.mp3?url';
+import vozEn from '../assets/voz/en.mp3?url';
+import { idioma } from '../lib/i18n';
+const { t, pt } = idioma(Astro.currentLocale);
+---
+<section class="act" id="fazer">
+  <div class="wrap">
+    <div class="head">
+      <h2>{t('O que o agente pode fazer', 'What the agent can do')}</h2>
+      <p>{t('Já pus agentes de voz para atender ligações de verdade. Os projetos são fechados, então aqui toca uma ligação encenada, em três idiomas. O que está em produção eu mostro ao vivo.', 'I have put voice agents on real phone calls. Those projects are private, so what plays here is a staged call, in three languages. What runs in production I show live.')}</p>
+    </div>
+  </div>
+  <div class="spec">
+    <span>{t('Agente', 'Agent')}</span>
+    <canvas id="wave" role="img" aria-label={t('Espectro do áudio de uma ligação: o cliente começa a falar antes de o agente terminar a frase', 'Audio spectrum of a call: the customer starts talking before the agent finishes')}></canvas>
+    <span>{t('Cliente', 'Customer')}</span>
+  </div>
+  <div class="player">
+    <button id="play" type="button" hidden aria-label={t('Tocar', 'Play')}><span aria-hidden="true"><i></i><i></i></span></button>
+    <fieldset id="tongues"><legend class="sr">{t('Idioma do áudio', 'Audio language')}</legend></fieldset>
+    <p id="cap"></p>
+    <p id="time"></p>
+    <audio id="voz" controls preload="none" src={pt ? vozPt : vozEn}></audio>
+  </div>
+  <div class="wrap">
+    <ol id="turns" class="sr"></ol>
+    <div class="demo">
+      <p>{t('Eu já fiz isso. Quer ver funcionando no seu caso?', 'I have done this. Want to see it working on your case?')}</p>
+      <a class="btn solid" href="#contato">{t('Agendar uma demo', 'Book a demo')}</a>
+    </div>
+  </div>
+</section>

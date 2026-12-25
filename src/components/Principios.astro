@@ -1,0 +1,22 @@
+---
+import { idioma } from '../lib/i18n';
+const { t } = idioma(Astro.currentLocale);
+---
+<section class="stack" id="stack">
+  <div class="wrap">
+    <h2>{t('Como eu construo IA para produção', 'How I build AI for production')}</h2>
+    <ul class="rules">
+      <li><h3>{t('Limites ficam no código, não no prompt', 'Limits live in code, not in the prompt')}</h3><p>{t('A resposta é conferida com a fonte, a ação só roda com dado validado e o caso de risco vai para uma pessoa.', 'Answers are checked against their source, actions run only on validated data, and risky cases go to a person.')}</p></li>
+      <li><h3>{t('Um agente decide', 'One agent decides')}</h3><p>{t('Acrescento outros para trabalho especializado ou independente e mantenho as decisões em um lugar só.', 'I add others for specialised or independent work and keep the decisions in one place.')}</p></li>
+      <li><h3>{t('Contexto é orçamento', 'Context is a budget')}</h3><p>{t('Mantenho o início do prompt estável para aproveitar o cache e só acrescento uma ferramenta quando o agente precisa.', 'I keep the prompt prefix stable so it can be cached, and I add a tool only when the agent needs it.')}</p></li>
+      <li><h3>{t('Busca é acesso e custo, não só relevância', 'Retrieval is access and cost, not only relevance')}</h3><p>{t('Cada agente busca só o que pode ver, e texto que não mudou não gera embedding de novo.', 'Each agent searches only what it may see, and unchanged text is not embedded twice.')}</p></li>
+    </ul>
+    <dl>
+      <div class="lead"><dt>{t('Agentes e RAG', 'Agents and RAG')}</dt><dd>LangGraph, Agno, CrewAI, MCP, Docling, Qdrant, pgvector, Vertex AI, Bedrock, vLLM</dd></div>
+      <div><dt>{t('Avaliação', 'Evaluation')}</dt><dd>Langfuse, DeepEval, Jev, golden datasets, {t('juízes LLM', 'LLM judges')}</dd></div>
+      <div><dt>{t('Back-end', 'Back end')}</dt><dd>Python, FastAPI, Node.js, PostgreSQL, Redis</dd></div>
+      <div><dt>{t('Infraestrutura', 'Infrastructure')}</dt><dd>Google Cloud, AWS, Cloudflare, Kubernetes, Docker, Terraform, Keycloak, CI/CD</dd></div>
+      <div><dt>{t('Front-end', 'Front end')}</dt><dd>TypeScript, React, Next.js, Framer Motion, Turborepo, Figma</dd></div>
+    </dl>
+  </div>
+</section>

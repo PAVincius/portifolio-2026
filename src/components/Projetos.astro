@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import painel from '../assets/hic-os.png';
+import { idioma } from '../lib/i18n';
+import { site } from '../lib/site';
+const { t } = idioma(Astro.currentLocale);
+---
+<section class="own" id="projetos">
+  <div class="wrap">
+    <div class="head">
+      <h2>{t('O que construo por conta própria', 'What I build on my own')}</h2>
+      <p>{t('Dois projetos em que eu decido tudo, do problema ao código.', 'Two projects where every decision is mine, from the problem to the code.')}</p>
+    </div>
+    <figure class="win">
+      <Image src={painel} widths={[720, 1280]} sizes="(max-width: 1364px) 92vw, 1250px" quality={90} alt={t('Painel do HIC OS com minutos ativos, tarefa atual e uma linha do dia minuto a minuto', 'HIC OS dashboard showing active minutes, the current task and a minute by minute timeline of the day')} />
+    </figure>
+    <div class="two">
+      <article>
+        <h3>HIC OS</h3>
+        <p>{t('Painel de foco para macOS, de código aberto, em TypeScript e Python. Mede o que você fez, não quanto tempo a tela ficou ligada. Na imagem, o modo demo com dados fictícios.', 'An open source focus dashboard for macOS, in TypeScript and Python. It measures what you did, not how long the screen was on. The image shows demo mode with fictional data.')}</p>
+        <p><a href={`${site.github}/hic-os`} target="_blank" rel="noopener">{t('Ver o código do HIC OS', 'See the HIC OS code')}</a></p>
+      </article>
+      <article>
+        <h3>Iris</h3>
+        <p>{t('Assistente RAG sobre a lei brasileira do contrato de seguro (Lei 15.040/2024). Roda com modelos locais. Código privado.', 'A RAG assistant for Brazil’s insurance contract law (Lei 15.040/2024). It runs on local models. Private code.')}</p>
+      </article>
+    </div>
+  </div>
+</section>

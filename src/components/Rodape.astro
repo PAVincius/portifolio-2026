@@ -1,0 +1,11 @@
+---
+import { idioma } from '../lib/i18n';
+import { site } from '../lib/site';
+const { t } = idioma(Astro.currentLocale);
+---
+<footer>
+  <div class="wrap">
+    <p>© 2026 Vinícius Araújo</p>
+    <p><a href={site.github} target="_blank" rel="noopener">github.com/PAVincius</a></p>
+  </div>
+</footer>

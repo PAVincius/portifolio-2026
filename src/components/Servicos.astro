@@ -1,0 +1,25 @@
+---
+import { idioma } from '../lib/i18n';
+const { t } = idioma(Astro.currentLocale);
+---
+<section class="serve" id="servicos">
+  <div class="wrap">
+    <div class="head">
+      <h2>{t('Faço a IA da sua empresa sair da promessa e entrar na operação', 'I take your company’s AI from promise to daily operation')}</h2>
+      <div>
+        <p>{t('É assim que eu atuo no mercado de trabalho: tenho o know-how dos processos que levam a AI readiness e AI adoption, e sou forte na implementação técnica que faz isso acontecer.', 'This is how I work in the market: I have the know-how of the processes behind AI readiness and AI adoption, and I am strong in the technical implementation that makes them happen.')}</p>
+      </div>
+    </div>
+    <table class="how">
+      <thead><tr><th scope="col">{t('Etapa', 'Stage')}</th><th scope="col">{t('O processo', 'The process')}</th><th scope="col">{t('A implementação', 'The implementation')}</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">{t('Diagnosticar', 'Assess')}<span>AI Readiness</span></th><td data-l={t('O processo', 'The process')}>{t('Nota de 0 a 100 em dados, processos, pessoas, governança e infraestrutura, com um plano de 12 meses.', 'A 0 to 100 score for data, process, people, governance and infrastructure, with a 12-month plan.')}</td><td data-l={t('A implementação', 'The implementation')}>{t('Reviso o acesso aos dados, as integrações e a arquitetura para saber o que aguenta produção.', 'I review data access, integrations and architecture to find out what can hold up in production.')}</td></tr>
+        <tr><th scope="row">{t('Pilotar', 'Pilot')}<span>AI Adoption</span></th><td data-l={t('O processo', 'The process')}>{t('Um processo, um time e um critério de saída combinado antes de começar.', 'One process, one team and an exit criterion agreed before it starts.')}</td><td data-l={t('A implementação', 'The implementation')}>{t('Construo o agente: RAG, ferramentas via MCP, voz e a tela que o time usa.', 'I build the agent: RAG, tools over MCP, voice and the screen the team uses.')}</td></tr>
+        <tr><th scope="row">{t('Medir', 'Measure')}<span>AI Adoption</span></th><td data-l={t('O processo', 'The process')}>{t('Horas, tempo de ciclo e custo por resultado, comparados com a semana zero.', 'Hours, cycle time and cost per outcome, compared with week zero.')}</td><td data-l={t('A implementação', 'The implementation')}>{t('Monto evals, juízes LLM e o rastreio de cada conversa para ver onde ele erra.', 'I set up evals, LLM judges and tracing of every conversation to see where it fails.')}</td></tr>
+        <tr><th scope="row">{t('Governar', 'Govern')}<span>AI Adoption</span></th><td data-l={t('O processo', 'The process')}>{t('Política de uso, matriz de risco e cláusulas de fornecedor para o jurídico revisar.', 'Usage policy, risk matrix and vendor clauses for legal to review.')}</td><td data-l={t('A implementação', 'The implementation')}>{t('Coloco as regras no código: acesso por área, aprovação do dono e ações validadas.', 'I put the rules in code: access by area, owner approval and validated actions.')}</td></tr>
+        <tr><th scope="row">{t('Escalar', 'Scale')}<span>AI Adoption</span></th><td data-l={t('O processo', 'The process')}>{t('O padrão chega a outras áreas e vira rotina do time, ainda com medição.', 'The pattern reaches other areas and becomes routine, still measured.')}</td><td data-l={t('A implementação', 'The implementation')}>{t('Cuido de CI/CD, versões que podem voltar atrás e infraestrutura em Terraform.', 'I handle CI/CD, versions you can roll back and infrastructure in Terraform.')}</td></tr>
+      </tbody>
+    </table>
+    <p class="acts"><a class="btn solid" href="#contato">{t('Agendar uma demo', 'Book a demo')}</a></p>
+  </div>
+</section>
