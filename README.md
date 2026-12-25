@@ -35,7 +35,7 @@ npm run dev
 | Título da abertura: palavras que se alternam | `WORDS` em `src/scripts/titulo.js`; a maior palavra também vai em `data-max` no `src/components/Abertura.astro` |
 | Seção PAiV: textos | `#steps` em `src/components/Paiv.astro` |
 | Seção PAiV: quem entra, quebra e conserta em cada etapa | `STAGES` em `src/scripts/paiv.js` |
-| Seção "O que o agente pode saber": as três posições | textos com `data-v` em `src/components/Saber.astro` |
+| Seção "O que o agente de IA pode saber": as três posições | textos com `data-v` em `src/components/Saber.astro` |
 | Dados da demo de avaliação | `src/scripts/avaliacao.js` |
 | Player da seção de voz: legendas e tempos | `CALLS` em `src/scripts/ligacao.js` |
 | Player da seção de voz: áudio | `src/assets/voz/<idioma>.mp3` é o que toca; `<idioma>.json` é o desenho do espectro |
