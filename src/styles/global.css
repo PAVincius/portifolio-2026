@@ -95,13 +95,14 @@ main a:not(.btn,.dock a,.peek),footer a{transition:text-decoration-thickness .12
 .mark{padding-top:var(--alto);padding-bottom:44px}
 #mark{height:var(--mh);width:calc(var(--mh)*41/19);display:block;margin-top:calc(var(--mh)*-2/19);touch-action:pan-y;cursor:crosshair} /* os acentos sobem para a margem: quem alinha é a letra */
 /* cargo pequeno no canto, na linha das letras de VINÍCIUS e na margem do menu */
-.role{grid-area:1/2;justify-self:end;text-align:right;font-size:15px;line-height:1.45}
-.role strong{font-size:16px;font-weight:600}
-@supports(text-box:trim-both cap alphabetic){.role{text-box:trim-start cap alphabetic}}
+.mark .role{grid-area:1/2;justify-self:end;text-align:right;font-size:15px;line-height:1.45}
+.mark .role strong{font-size:16px;font-weight:600}
+@supports(text-box:trim-both cap alphabetic){.mark .role{text-box:trim-start cap alphabetic}}
 /* convite escondido nos quadradinhos do fundo: um bloco de 5 pixels do nome, no eixo da pergunta e dos botões. Sem JS, é só o texto */
 #mark{grid-area:1/1}
-.hero>.wrap,.hero>.dock{z-index:1}
-.hero>.wrap{position:relative}
+.talk,.open{position:relative}
+.hero>.wrap,.hero>.dock,.talk>.wrap,.open>.wrap{z-index:1}
+.hero>.wrap,.talk>.wrap,.open>.wrap{position:relative}
 .field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .peek{--px:calc(var(--mh)/19);grid-area:1/2;align-self:end;justify-self:start;display:flex;align-items:center;margin-bottom:var(--px);width:304px;width:round(up,290px,var(--px));height:calc(var(--px)*5);padding-inline:var(--px);text-decoration:none;font-size:18px;line-height:1.35}
 .peek b{display:block;font-weight:600}
@@ -445,8 +446,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .pitch>div:last-child{padding-bottom:0}
   .dock{position:relative;left:auto;height:auto;min-height:var(--dock);grid-template-columns:1fr 1fr}.dock a{font-size:16px;line-height:1.2;padding-inline:8px;gap:6px;white-space:normal;text-align:center}.dock svg{flex:none}
   .mark,.pitch{display:contents}
-  #mark{order:0}.pitch .say{order:1}.hero h1{font-size:clamp(28px,calc((100vw - 32px)/11.4),44px)}.pitch>div{order:2}.role{order:3}.peek{order:4}
-  .role{justify-self:start;text-align:left;font-size:16px}.role strong{font-size:18px}
+  #mark{order:0}.pitch .say{order:1}.hero h1{font-size:clamp(28px,calc((100vw - 32px)/11.4),44px)}.pitch>div{order:2}.mark .role{order:3}.peek{order:4}
+  .mark .role{justify-self:start;text-align:left;font-size:16px}.mark .role strong{font-size:18px}
   .peek{height:calc(var(--px)*7);width:round(up,264px,var(--px));margin:0;font-size:16px;line-height:1.3}
   .pitch .calma{margin-top:2px}
   .links{display:none}.menu{display:block}.top nav{gap:16px}

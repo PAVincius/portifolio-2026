@@ -1,32 +1,34 @@
 import { BRANCO, calm, cleanup, hear, rand } from './base.js';
 
-/* ---------- o fundo de pixels da hero ----------
+/* ---------- o fundo de pixels das áreas azuis ----------
    Quadradinhos quase da cor do fundo ocupam só o espaço vazio e adensam para a direita. Acendem por onde o ponteiro passa.
-   Perto do convite (#peek), eles se abrem a partir do ponteiro e formam um bloco branco com o texto.
-   Sozinho, o fundo só se mexe nos primeiros segundos; depois, só quando a pessoa mexe. */
-export function field(cvMark) {
-  const hero = document.getElementById('inicio'), a = document.getElementById('peek'), text = a.querySelector('.say2'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+   Na hero, perto do convite (#peek), eles se abrem a partir do ponteiro e formam um bloco branco com o texto.
+   Sozinho, o fundo só se mexe nos primeiros segundos; depois, só quando a pessoa mexe.
+   textos: o que está dentro da área e não pode ficar sobre quadradinho. */
+export function field(hero, textos, a) {
+  const mark = document.getElementById('mark'), text = a && a.querySelector('.say2'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
   cv.className = 'field'; cv.setAttribute('aria-hidden', 'true');
-  hero.prepend(cv); a.classList.add('shut');
-  text.querySelectorAll('b,span').forEach(e => { e.innerHTML = e.textContent.trim().split(/\s+/).map(w => `<i class="off">${w}</i>`).join(' '); });
-  const words = [...text.querySelectorAll('i')], out3 = u => 1 - (1 - u) ** 3, born = performance.now();
-  let d = 1, px = 16, ox = 0, oy = 0, C = 0, R = 0, base, heat, lvl, ring, wait, raf = 0, last = 0, awake = false, hint = 0, shut = 0, opened = 0, ambient = born + 4600, steps = [], touch = false, spark = 0;
+  hero.prepend(cv);
+  if (a) { a.classList.add('shut'); text.querySelectorAll('b,span').forEach(e => { e.innerHTML = e.textContent.trim().split(/\s+/).map(w => `<i class="off">${w}</i>`).join(' '); }); }
+  const words = a ? [...text.querySelectorAll('i')] : [], out3 = u => 1 - (1 - u) ** 3;
+  let d = 1, px = 16, ox = 0, oy = 0, C = 0, R = 0, base, heat, lvl, ring, wait, raf = 0, last = 0, awake = false, hint = 0, shut = 0, opened = 0, born = Infinity, ambient = 0, steps = [], touch = false, spark = 0;
 
   const size = () => {
-    const h = hero.getBoundingClientRect(), m = cvMark.getBoundingClientRect(), p = a.getBoundingClientRect(), rnd = rand(23);
-    d = Math.min(devicePixelRatio || 1, 2); px = m.height / 19;
+    const h = hero.getBoundingClientRect(), p = (a || textos[0]).getBoundingClientRect(), rnd = rand(23);
+    d = Math.min(devicePixelRatio || 1, 2); px = mark ? mark.getBoundingClientRect().height / 19 : Math.max(8.5, Math.min(16, innerWidth * .0117)); // o mesmo pixel do nome
     cv.width = Math.round(h.width * d); cv.height = Math.round(h.height * d);
-    ox = (p.left - h.left) % px - px; oy = (p.top - h.top) % px - px; // a grade encosta no eixo do convite e dos botões
+    ox = (p.left - h.left) % px - px; oy = (p.top - h.top) % px - px; // a grade encosta no eixo do convite, ou do texto
     C = Math.ceil((h.width - ox) / px); R = Math.ceil((h.height - oy) / px);
     base = new Float32Array(C * R); heat = new Float32Array(C * R); lvl = new Float32Array(C * R); ring = new Uint8Array(C * R); wait = new Float32Array(C * R);
     // onde há texto não entra quadradinho
-    const busy = [cvMark, ...hero.querySelectorAll('h1,.role,.pitch>div:last-child p,.dock')].map(e => e.getBoundingClientRect()).map(r => [r.left - h.left - px * .8, r.top - h.top - px * .8, r.right - h.left + px * .8, r.bottom - h.top + px * .8]);
-    const from = innerWidth > 900 ? (p.left - h.left) / h.width - .1 : .05;
+    const busy = textos.map(e => e.getBoundingClientRect()).map(r => [r.left - h.left - px * .8, r.top - h.top - px * .8, r.right - h.left + px * .8, r.bottom - h.top + px * .8]);
+    const from = innerWidth > 900 ? (a ? (p.left - h.left) / h.width - .1 : .42) : .05;
     for (let k = 0; k < C * R; k++) {
       const x = ox + (k % C) * px, y = oy + ((k / C) | 0) * px, n = rnd(), g = rnd();
       if (busy.some(([l, t, r, b]) => x + px > l && x < r && y + px > t && y < b)) { base[k] = -1; continue; }
       const u = Math.max(0, (x / h.width - from) / (1 - from)), dense = .05 + .62 * u * u;
       base[k] = x / h.width > from && n < dense ? .05 + .09 * g : 0;
+      if (!a) continue;
       const l = Math.round((x - (p.left - h.left)) / px), t = Math.round((y - (p.top - h.top)) / px), w = Math.round(p.width / px), q = Math.round(p.height / px);
       const far = Math.max(-l, l - w + 1, -t, t - q + 1, 0);
       ring[k] = far === 0 ? 1 : far === 1 && g < .4 || far === 2 && g < .12 ? 2 : 0; // o bloco e a borda irregular
@@ -58,7 +60,7 @@ export function field(cvMark) {
     ctx.globalAlpha = 1;
     if (busy) raf = requestAnimationFrame(draw); else last = 0;
   };
-  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+  function kick() { if (!raf && (calm.matches || born < Infinity)) raf = requestAnimationFrame(draw); }
   const spread = (x, y) => { // atraso de cada quadradinho: abre do ponto tocado para fora
     for (let k = 0; k < C * R; k++) if (ring[k]) wait[k] = Math.hypot(ox + (k % C + .5) * px - x, oy + (((k / C) | 0) + .5) * px - y) / px * 17;
   };
@@ -86,22 +88,28 @@ export function field(cvMark) {
     ambient = Math.max(ambient, performance.now() + 1500);
     kick();
   });
-  hear(a, 'pointerenter', e => { if (e.pointerType !== 'touch') wake(e); });
-  hear(a, 'pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(500); });
-  hear(a, 'focus', () => { if (a.matches(':focus-visible')) wake(); });
-  hear(a, 'blur', () => sleep(150));
-  hear(a, 'pointerdown', e => { touch = e.pointerType === 'touch' && !awake; });
-  hear(a, 'click', e => { if (touch) { e.preventDefault(); touch = false; wake(e); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
+  if (a) {
+    hear(a, 'pointerenter', e => { if (e.pointerType !== 'touch') wake(e); });
+    hear(a, 'pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(500); });
+    hear(a, 'focus', () => { if (a.matches(':focus-visible')) wake(); });
+    hear(a, 'blur', () => sleep(150));
+    hear(a, 'pointerdown', e => { touch = e.pointerType === 'touch' && !awake; });
+    hear(a, 'click', e => { if (touch) { e.preventDefault(); touch = false; wake(e); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
+  }
   const ro = new ResizeObserver(size);
   ro.observe(hero); // a primeira chamada já vem com o tamanho certo
+  // começa quando a área entra na tela
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); born = performance.now(); ambient = born + 4600; kick(); } }, { threshold: .15 });
+  io.observe(hero);
   // uma espiada só, depois que o título termina: o centro do bloco acende e apaga
-  if (!calm.matches) hint = setTimeout(() => {
+  if (a && !calm.matches) hint = setTimeout(() => {
     if (document.hidden || a.getBoundingClientRect().bottom < 60) return;
     for (let k = 0; k < C * R; k++) if (ring[k] && Math.random() < .55) heat[k] = 1;
     ambient = performance.now() + 900; kick();
   }, 8600);
   cleanup.push(() => {
-    ro.disconnect(); cancelAnimationFrame(raf); [shut, hint, ...steps].forEach(clearTimeout);
-    cv.remove(); a.classList.remove('shut', 'awake'); text.querySelectorAll('b,span').forEach(e => { e.textContent = e.textContent; });
+    ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); [shut, hint, ...steps].forEach(clearTimeout);
+    cv.remove();
+    if (a) { a.classList.remove('shut', 'awake'); text.querySelectorAll('b,span').forEach(e => { e.textContent = e.textContent; }); }
   });
 }

@@ -2,16 +2,17 @@
 // uso: npm run previa
 import { readFileSync, writeFileSync, rmSync, cpSync, readdirSync } from 'node:fs';
 const root = new URL('..', import.meta.url).pathname, dist = root + 'dist/', out = root + 'preview/';
-const pagina = p => readFileSync(`${dist}${p}index.html`, 'utf8').replaceAll('/_astro/', '_astro/')
+const pagina = p => readFileSync(`${dist}${p}index.html`, 'utf8').replaceAll('/_astro/', 'arquivos/')
   .replace(/href="\/(?:en\/)?#/g, 'href="#').replace(/href="\/(?:en\/)?(?:trilha\/|path\/)?"/g, 'href="#inicio"');
 const corpo = p => pagina(p).match(/<body>([\s\S]*?)<script type="module"/)[1];
 
 rmSync(out, { recursive: true, force: true });
-cpSync(dist + '_astro', out + '_astro', { recursive: true });
-for (const f of readdirSync(out + '_astro')) if (f.endsWith('.js')) writeFileSync(`${out}_astro/${f}`, readFileSync(`${out}_astro/${f}`, 'utf8').replaceAll('/_astro/', '_astro/'));
+cpSync(dist + '_astro', out + 'arquivos', { recursive: true }); // sem o _ inicial, que algumas hospedagens reservam
+for (const f of readdirSync(out + 'arquivos')) if (f.endsWith('.js')) writeFileSync(`${out}arquivos/${f}`, `(() => {${readFileSync(`${out}arquivos/${f}`, 'utf8').replaceAll('/_astro/', 'arquivos/')}\n})();`); // script comum: abre até direto do disco
 const busca = `<meta name="claude:search" content="Portfolio site of Vinícius Araújo, a senior AI engineer. A scroll story opens the PAiV line logo and adds one square per problem, yellow, red, then green, from a ChatGPT demo to a full agent, with the questions executives ask. A diagram of what crosses the company boundary with AI in the cloud, in a data centre or offline, a staged voice call that plays real audio with its spectrum drawn in squares, and a case by case evaluation demo, plus services, projects, career and a skills timeline, in Portuguese and English. Cobalt blue, near-black and white, pixel lettering. Also called personal site, CV or resume page.">`;
 const moldes = [['home-en', 'en/'], ['trail-pt', 'trilha/'], ['trail-en', 'en/path/']].map(([id, p]) => `<template id="${id}">${corpo(p)}</template>`).join('\n');
 writeFileSync(out + 'index.html', pagina('')
+  .replace('<script type="module" src=', '<script defer src=')
   .replace(/<title>[\s\S]*?<\/title>/, `<title>Portfólio Vinícius Araújo</title>\n${busca}`)
   .replace(/<link rel="(?:canonical|alternate)"[^>]*>|<meta (?:property="og:|name="twitter:)[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
   .replace('</head>', '<script defer src="preview.js"></script>\n</head>') // roda antes do script da página e guarda o HTML ainda intocado

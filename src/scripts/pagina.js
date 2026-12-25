@@ -14,7 +14,18 @@ function init() {
   const home = document.getElementById('mark');
   if (home) { wordmark(home); headline(pt); signature(pt); where(pt); call(pt); evaluate(pt); whereami(); }
   // o que não aparece na primeira pintura espera o navegador ficar livre
-  const late = setTimeout(() => { if (home) field(home); entrances(); }, 60);
+  const late = setTimeout(() => {
+    if (home) field(document.getElementById('inicio'), [home, ...document.querySelectorAll('.hero :is(h1,.role,.pitch>div:last-child p,.dock)')], document.getElementById('peek'));
+    // os fundos do resto da página só são montados quando a pessoa chega perto
+    const near = new IntersectionObserver(es => es.forEach(({ target: area, isIntersecting }) => {
+      if (!isIntersecting) return;
+      near.unobserve(area);
+      field(area, [...area.querySelectorAll('h1,h2,.head>p,.lede,.acts>*,.mail>*')]);
+    }), { rootMargin: '50% 0px' });
+    document.querySelectorAll('.talk,.open').forEach(area => near.observe(area));
+    cleanup.push(() => near.disconnect());
+    entrances();
+  }, 60);
   cleanup.push(() => clearTimeout(late));
   const menu = document.querySelector('.menu');
   hear(menu, 'click', e => { if (e.target.closest('a')) menu.open = false; });
