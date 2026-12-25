@@ -1,0 +1,23 @@
+---
+import { idioma } from '../lib/i18n';
+const { t, pt } = idioma(Astro.currentLocale);
+---
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div class="mark">
+      <canvas id="mark" aria-hidden="true"></canvas>
+      <p class="role"><strong>{t('Engenheiro de IA sênior', 'Senior AI engineer')}</strong><br><span class="nb">{t('Goiânia, Goiás, Brasil', 'Goiânia, Goiás, Brazil')}</span></p>
+      <a class="peek" id="peek" href="#paiv"><span class="say2"><b>{t('Quer saber mais?', 'Want to know more?')}</b> <span>{t('Dá uma espiadinha lá embaixo.', 'Take a peek down there.')}</span></span></a>
+    </div>
+    <div class="pitch">
+      <div class="say">
+        <h1><span class="sr">Vinícius Araújo: </span>{pt ? <>Construo o que o seu <span class="nb">“somos <span lang="en">AI First</span>”</span> prometeu <span class="nb">que <span class="gen" id="gen" data-max="economizaria"><span>seria</span></span></span></> : <>I build what your <span class="nb">“we’re AI-first”</span> promised <span class="nb">it would <span class="gen" id="gen" data-max="optimise"><span>be</span></span></span></>}</h1>
+      </div>
+      <div>
+        <p>{t('Cansado de só prometer a revolução de IA na sua empresa?', 'Tired of only promising the AI revolution at your company?')}</p>
+        <p class="calma">{t('Não se preocupe mais com isso.', 'Stop worrying about it.')}</p>
+      </div>
+    </div>
+  </div>
+  <p class="dock"><a href="#contato">{t('Agendar uma demo', 'Book a demo')}</a><a href="#paiv">{t('Ver como funciona', 'See how it works')}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/></svg></a></p>
+</section>

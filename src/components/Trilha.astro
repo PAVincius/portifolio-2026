@@ -1,0 +1,37 @@
+---
+// A trilha é desenhada a partir de src/trilha.json
+import { idioma } from '../lib/i18n';
+import { rotas, site } from '../lib/site';
+import { anos, fases } from '../lib/trilha';
+const { t, lang } = idioma(Astro.currentLocale);
+---
+<section class="open">
+  <div class="wrap head">
+    <h1>{t('As habilidades que entraram em cada trabalho', 'The skills each job gave me')}</h1>
+    <p>{t('O bloco é o período em que a habilidade entrou. A linha é o que levo comigo desde então. Em azul, o que é IA: estudo em 2023, trabalho a partir de 2024.', 'The block is the period when a skill came in. The line is what I have carried since. Blue marks AI: study in 2023, work from 2024 on.')}</p>
+  </div>
+</section>
+<section class="trail">
+  <div class="wrap">
+    <div class="axis" aria-hidden="true"><span></span><div><span></span><p>{anos.map(a => <i>{a}</i>)}</p></div></div>
+    <ol>
+      {fases.map(f => (
+        <li>
+          <div><h2>{Array.isArray(f.nome) ? t(f.nome) : f.nome}</h2><p class="role">{t(f.papel)}</p><p>{t(f.quando)}</p><p>{t(f.texto)}</p></div>
+          <ul class="bars" style={`--s:${f.inicio};--e:${f.fim};--c:var(--${f.ia ? 'campo' : 'ink'})`}>
+            {f.habilidades.map(h => <li><span>{t(h)}</span><div aria-hidden="true"><b></b>{f.fim < 120 && <i></i>}</div></li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<section class="talk">
+  <div class="wrap">
+    <h2>{t('A próxima barra pode começar com você', 'The next bar could start with you')}</h2>
+    <p class="acts">
+      <a class="btn solid" href={site.linkedin} target="_blank" rel="noopener">{t('Falar no LinkedIn', 'Message me on LinkedIn')}</a>
+      <a class="btn" href={`${rotas.inicio[lang]}#trajetoria`}>{t('Voltar para a trajetória', 'Back to my career')}</a>
+    </p>
+  </div>
+</section>

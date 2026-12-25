@@ -1,0 +1,17 @@
+---
+import { idioma } from '../lib/i18n';
+import { site } from '../lib/site';
+const { t, pt } = idioma(Astro.currentLocale);
+---
+<section class="talk" id="contato">
+  <div class="wrap">
+    <h2>{pt ? <>Me conte o que o seu agente precisa <span class="peso">saber</span>, <span class="peso">fazer</span> e <span class="peso">nunca errar</span></> : <>Tell me what your agent needs to <span class="peso">know</span>, <span class="peso">do</span> and <span class="peso">never get wrong</span></>}</h2>
+    <p class="lede">{t('Escreva em duas linhas o que o agente precisa fazer, e a gente faz acontecer.', 'Write two lines about what the agent needs to do, and we make it happen.')}</p>
+    <p class="acts">
+      <a class="btn solid" href={`mailto:${site.email}?subject=${t('Demo%20de%20agente%20de%20IA', 'AI%20agent%20demo')}`}>{t('Agendar por e-mail', 'Book by email')}</a>
+      <a class="btn" href={site.linkedin} target="_blank" rel="noopener">{t('Falar no LinkedIn', 'Message me on LinkedIn')}</a>
+      <button class="btn" id="copy" type="button" data-email={site.email}>{t('Copiar e-mail', 'Copy email')}</button>
+    </p>
+    <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a> <span id="copied" aria-live="polite"></span></p>
+  </div>
+</section>

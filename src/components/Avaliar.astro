@@ -1,0 +1,25 @@
+---
+import { idioma } from '../lib/i18n';
+const { t } = idioma(Astro.currentLocale);
+---
+<section class="eval" id="avaliar">
+  <div class="wrap split flip">
+    <div class="win" id="judge">
+      <p class="bar">{t('Demonstração com casos fictícios', 'Demo with fictional cases')}</p>
+      <fieldset id="versions"><legend>{t('Versão do agente', 'Agent version')}</legend></fieldset>
+      <div id="grid"></div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+    <div class="copy">
+      <h2>{t('Como descobrimos quando ele erra', 'How we find out when it’s wrong')}</h2>
+      <p>{t('Eu levo avaliação a sério. Uma versão nova pode melhorar a média e quebrar justamente o que não podia quebrar.', 'I care about evaluation. A new version can raise the average and break exactly what it must not break.')}</p>
+      <dl>
+        <div><dt>Golden datasets</dt><dd>{t('Os mesmos casos, com resposta esperada, para toda versão.', 'The same cases, with expected answers, for every version.')}</dd></div>
+        <div><dt>{t('Modelos de decisão', 'Decision models')}</dt><dd>{t('Com o Jev, por exemplo, cada critério vira sim ou não com uma probabilidade, sem gerar texto. Se a confiança é baixa, o caso sobe para o juiz LLM.', 'With Jev, for example, each criterion becomes a yes or no with a probability, and no text is generated. When confidence is low, the case goes up to the LLM judge.')}</dd></div>
+        <div><dt>{t('Juízes LLM', 'LLM judges')}</dt><dd>{t('Um modelo avalia cada resposta contra o esperado.', 'A model scores each answer against what was expected.')}</dd></div>
+        <div><dt>{t('Regressão e red teaming', 'Regression and red teaming')}</dt><dd>{t('Repito o que já funcionava e ataco o agente de propósito.', 'I rerun what already worked and attack the agent on purpose.')}</dd></div>
+        <div><dt>{t('Rastreio de cada conversa', 'Tracing every conversation')}</dt><dd>{t('Com Langfuse, dá para voltar ao ponto em que a resposta saiu errada.', 'With Langfuse, I can go back to the point where an answer went wrong.')}</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>

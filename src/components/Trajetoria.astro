@@ -1,0 +1,35 @@
+---
+import { idioma } from '../lib/i18n';
+import { site, rotas } from '../lib/site';
+const { t, lang } = idioma(Astro.currentLocale);
+---
+<section class="path" id="trajetoria">
+  <div class="wrap">
+    <h2>{t('Do sistema elétrico aos agentes de IA', 'From the power grid to AI agents')}</h2>
+    <div class="years" aria-hidden="true"><span></span><p><i>2017</i><i>2018</i><i>2019</i><i>2020</i><i>2021</i><i>2022</i><i>2023</i><i>2024</i><i>2025</i><i>2026</i></p><span></span></div>
+    <ol>
+      <li><div><h3>Azos</h3><p>Senior MLOps Engineer<br>{t('desde outubro de 2025', 'since October 2025')}</p></div>
+        <div class="track" aria-hidden="true"><b class="now" style="--s:105;--e:120"></b></div>
+        <p>{t('Plataforma de documentos, hub interno para descobrir e monitorar agentes e servidores MCP, e Langfuse no Google Cloud com Terraform.', 'Document platform, an internal hub to discover and monitor agents and MCP servers, and Langfuse on Google Cloud with Terraform.')}</p></li>
+      <li><div><h3>MaCall</h3><p>MLOps Technical Lead<br>{t('desde março de 2025; antes, Senior MLOps Engineer desde novembro de 2024', 'since March 2025; Senior MLOps Engineer from November 2024')}</p></div>
+        <div class="track" aria-hidden="true"><b style="--s:94;--e:98"></b><b class="now" style="--s:98;--e:120"></b></div>
+        <p>{t('Chefio a área de IA. Defino os padrões de CI/CD e MLOps, automatizo as verificações e deixo cada entrega auditável.', 'I head the AI department. I set the CI/CD and MLOps standards, automate the gates and keep every release auditable.')}</p></li>
+      <li><div><h3>CEIA</h3><p>{t('Pesquisador', 'Researcher')}<br>{t('desde novembro de 2024', 'since November 2024')}</p></div>
+        <div class="track" aria-hidden="true"><b class="now" style="--s:94;--e:120"></b></div>
+        <p>{t('Dois projetos: automação de centrais de atendimento com LLMs e consulta a manuais e protocolos por agentes (EMBRAPII).', 'Two projects: call centre automation with LLMs, and agents that answer from manuals and protocols (EMBRAPII).')}</p></li>
+      <li><div><h3><a href={`${site.nebuloz}${t('', '/en')}`} target="_blank" rel="noopener">Nebuloz</a></h3><p>{t('Minha empresa', 'My company')}<br>{t('desde 2024', 'since 2024')}</p></div>
+        <div class="track" aria-hidden="true"><b class="now" style="--s:92;--e:120"></b></div>
+        <p>{t('AI readiness e AI adoption, do diagnóstico em cinco eixos à IA na rotina do time.', 'AI readiness and AI adoption, from a five-axis assessment to AI in the team’s routine.')}</p></li>
+      <li><div><h3>CIGETS/UFG</h3><p>Full Stack Software Engineer<br>{t('2022 a 2024; analista de software de 2019 a 2022', '2022 to 2024; software analyst from 2019 to 2022')}</p></div>
+        <div class="track" aria-hidden="true"><b style="--s:32;--e:70"></b><b style="--s:70;--e:95"></b></div>
+        <p>{t('Funcionalidades do SisDim de ponta a ponta, da conversa com profissionais de saúde à produção. Python, Angular e design system em Figma.', 'SisDim features end to end, from talking to health professionals to production. Python, Angular and a design system in Figma.')}</p></li>
+      <li><div><h3>Enel Brasil</h3><p>{t('Estágio', 'Internship')}<br>{t('2017 a 2018', '2017 to 2018')}</p></div>
+        <div class="track" aria-hidden="true"><b style="--s:0;--e:24"></b></div>
+        <p>{t('Análise do sistema elétrico de Goiás e planilhas automatizadas sobre o estado dos circuitos.', 'Analysis of the power grid in the state of Goiás, and automated spreadsheets on circuit status.')}</p></li>
+      <li><div><h3>{t('Formação', 'Education')}</h3><p>{t('Engenharia de Software, UFG', 'Software Engineering, UFG')}<br>{t('concluída em 2026', 'completed in 2026')}</p></div>
+        <div class="track" aria-hidden="true"><b class="edu" style="--s:24;--e:120"></b></div>
+        <p>{t('Mais dois cursos de IA generativa e agentes no I2A2 (2023 e 2026) e o técnico em Eletrotécnica no IFG (2013 a 2018).', 'Plus two courses on generative AI and agents at I2A2 (2023 and 2026), and an electrical technician diploma from IFG (2013 to 2018).')}</p></li>
+    </ol>
+    <p class="more"><a class="btn" href={rotas.trilha[lang]} data-page="trilha">{t('Ver as habilidades de cada fase', 'See the skills from each stage')}</a></p>
+  </div>
+</section>

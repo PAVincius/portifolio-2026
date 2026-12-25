@@ -1,0 +1,59 @@
+---
+import { idioma } from '../lib/i18n';
+const { t, pt } = idioma(Astro.currentLocale);
+---
+<section class="paiv" id="paiv">
+  <div class="run">
+    <div class="stage">
+      <div class="wrap">
+        <div class="prog"><p id="dots" aria-hidden="true"></p><a href="#saber">{t('Pular a história', 'Skip the story')}</a></div>
+        <svg id="sign" aria-hidden="true"></svg>
+        <ol id="steps">
+          <li class="wide"><h2>{t('Seu piloto não morre por falta de iniciativa, morre pela inocência diante da complexidade', 'Your pilot isn’t dying from lack of initiative, it’s dying from naivety about complexity')}</h2><p>{t('“É um chatbot”, diz quem viu a demo. Role para ver o que falta entre plugar o ChatGPT e ter um agente que age, presta contas e se corrige.', '“It’s a chatbot,” says whoever saw the demo. Scroll to see what is missing between plugging in ChatGPT and having an agent that acts, answers for what it does and corrects itself.')}</p></li>
+          <li>
+            <div class="ph warn"><h3>{t('“É um chatbot”', '“It’s a chatbot”')}</h3><p>{t('Um prompt, a API do ChatGPT e a sua marca por cima. Responde na hora e impressiona na reunião.', 'A prompt, the ChatGPT API and your brand on top. It answers instantly and impresses in the meeting.')}</p></div>
+            <div class="ph bad"><h4>{t('“De onde saiu essa resposta?”', '“Where did that answer come from?”')}</h4><p>{t('Ninguém sabe dizer. Ele não conhece a sua empresa e inventa com a mesma segurança com que acerta.', 'Nobody can tell. It doesn’t know your company, and it makes things up as confidently as it gets them right.')}</p></div>
+            <div class="ph bad"><p class="q" aria-hidden="true">{t('“De onde saiu essa resposta?”', '“Where did that answer come from?”')}</p><h4>{t('Prompt melhor não conserta', 'A better prompt won’t fix it')}</h4><p>{t('Falta ligar o modelo ao que a sua empresa sabe. É a próxima peça.', 'The model needs a link to what your company knows. That is the next piece.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('RAG básico', 'Basic RAG')}</h3><p>{t('Ele responde com base nos seus documentos e mostra a fonte. Muita gente para aqui.', 'It answers from your documents and shows the source. Many teams stop here.')}</p></div>
+            <div class="ph bad"><h4>{t('“Por que ele citou o contrato errado?”', '“Why did it quote the wrong contract?”')}</h4><p>{t('A busca trouxe o trecho mais parecido, que não era o certo. Com mais documentos, acontece mais.', 'Search returned the most similar passage, which wasn’t the right one. More documents make it happen more often.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“Por que ele citou o contrato errado?”', '“Why did it quote the wrong contract?”')}</p><h4>{t('Reescrever, buscar de dois jeitos, reordenar', 'Rewrite, search two ways, rerank')}</h4><p>{t('Query rewriting arruma a pergunta. A busca híbrida junta palavra e sentido, e o reranker põe o trecho certo em primeiro.', 'Query rewriting cleans up the question. Hybrid search combines keywords and meaning, and the reranker puts the right passage first.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('A empresa inteira usando', 'The whole company using it')}</h3><p>{t('Deu certo, e agora todo mundo pergunta o dia todo.', 'It worked, and now everyone asks all day long.')}</p></div>
+            <div class="ph bad"><h4>{t('“Quanto estamos gastando, e por quê?”', '“How much are we spending, and why?”')}</h4><p>{t('A mesma pergunta paga o modelo de novo toda vez, e a fatura não diz quem gastou com o quê.', 'The same question pays for the model again every time, and the bill doesn’t say who spent what.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“Quanto estamos gastando, e por quê?”', '“How much are we spending, and why?”')}</p><h4>{t('Cache e custo por pergunta', 'Caching and cost per question')}</h4><p>{t('O que já foi respondido sai do cache. O resto vai para o menor modelo que dá conta, com o gasto medido por área.', 'What was already answered comes from the cache. The rest goes to the smallest model that can handle it, with spend measured by team.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('Evals com os seus casos', 'Evals from your own cases')}</h3><p>{t('Perguntas reais com a resposta esperada. Toda versão passa por elas antes de ir para o ar.', 'Real questions with the expected answer. Every version goes through them before it ships.')}</p></div>
+            <div class="ph bad"><h4>{t('“Estamos acertando? Quanto é aceitável errar?”', '“Are we getting it right? How much error is acceptable?”')}</h4><p>{t('Errar o horário de atendimento incomoda. Errar uma cláusula dá processo. A média esconde a diferença.', 'Getting opening hours wrong is annoying. Getting a clause wrong ends in court. The average hides the difference.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“Estamos acertando? Quanto é aceitável errar?”', '“Are we getting it right? How much error is acceptable?”')}</p><h4>{t('Um limite para cada tipo de erro', 'A limit for each kind of error')}</h4><p>{t('Quem decide o limite é o negócio. A resposta que não passa volta para o modelo corrigir, e a versão que piora não sobe.', 'The business sets the limit. An answer that fails goes back to the model to be corrected, and a version that gets worse doesn’t ship.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('Ações com MCP', 'Actions through MCP')}</h3><p>{t('Ele para de só responder. Abre chamado, altera cadastro e aprova reembolso pelas suas APIs.', 'It does more than answer. It opens tickets, updates records and approves refunds through your APIs.')}</p></div>
+            <div class="ph bad"><h4>{t('“Podemos dar esse poder ao agente?”', '“Can we give the agent that power?”')}</h4><p>{t('Agindo sem ninguém pedir, ele também erra sem ninguém ver. E ação errada não se apaga como texto.', 'Acting without being asked, it also makes mistakes nobody sees. And a wrong action can’t be deleted like text.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“Podemos dar esse poder ao agente?”', '“Can we give the agent that power?”')}</p><h4>{t('Permissão por ação, gente no que pesa', 'Permission per action, people where it counts')}</h4><p>{t('Consultar ele faz sozinho. Mexer em dinheiro ou contrato espera aprovação, e tudo fica registrado.', 'It looks things up on its own. Touching money or contracts waits for approval, and everything is logged.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('Dados de cliente na conversa', 'Customer data in the conversation')}</h3><p>{t('Com o cadastro na mão, o atendimento fica específico para cada pessoa.', 'With the customer record at hand, the service gets specific to each person.')}</p></div>
+            <div class="ph bad"><h4>{t('“Estamos dentro da LGPD e do GDPR? O compliance aceita?”', '“Are we within GDPR? Will compliance accept this?”')}</h4><p>{t('Se ninguém souber por onde o dado passou, a resposta é não, e o projeto para.', 'If nobody knows where the data went, the answer is no, and the project stops.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“Estamos dentro da LGPD e do GDPR? O compliance aceita?”', '“Are we within GDPR? Will compliance accept this?”')}</p><h4>{t('Modelo local, máscara e red team', 'Local model, masking and red team')}</h4><p>{t('O que é sensível roda em modelo local. O dado pessoal sai mascarado, e eu ataco o sistema antes que alguém de fora ataque.', 'Sensitive work runs on a local model. Personal data is masked, and I attack the system before an outsider does.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('Ele aprende com o uso', 'It learns from use')}</h3><p>{pt ? <>As conversas viram dataset, e o <span class="nb">fine-tuning</span> ensina o jeito da sua empresa.</> : <>Conversations become a dataset, and <span class="nb">fine-tuning</span> teaches it how your company works.</>}</p></div>
+            <div class="ph bad"><h4>{t('“Ele está aprendendo ou repetindo o erro?”', '“Is it learning, or repeating the mistake?”')}</h4><p>{t('Dataset que cresce sem controle ensina o erro junto, e a versão nova sai pior que a anterior.', 'A dataset that grows unchecked teaches the mistakes too, and the new version comes out worse than the last.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“Ele está aprendendo ou repetindo o erro?”', '“Is it learning, or repeating the mistake?”')}</p><h4>{t('Dataset controlado, versão registrada', 'Controlled dataset, recorded versions')}</h4><p>{t('Volume, origem e duplicata têm regra. O MLflow registra cada modelo, e se o novo piora, o anterior volta.', 'Volume, source and duplicates follow rules. MLflow records every model, and if the new one gets worse, the previous one returns.')}</p></div>
+          </li>
+          <li>
+            <div class="ph warn"><h3>{t('Pipeline na nuvem', 'Pipeline in the cloud')}</h3><p>{t('Treino, avaliação e deploy rodam sozinhos no Google Cloud.', 'Training, evaluation and deployment run on their own on Google Cloud.')}</p></div>
+            <div class="ph bad"><h4>{t('“E se a gente precisar trocar de nuvem?”', '“What if we have to switch clouds?”')}</h4><p>{t('Preço, contrato e política mudam. Sistema amarrado a um fornecedor para junto.', 'Prices, contracts and policy change. A system tied to one vendor stops with it.')}</p></div>
+            <div class="ph ok"><p class="q" aria-hidden="true">{t('“E se a gente precisar trocar de nuvem?”', '“What if we have to switch clouds?”')}</p><h4>{t('Sai Google Cloud, entra AWS', 'Google Cloud out, AWS in')}</h4><p>{t('A infraestrutura está em código. Trocam os serviços de baixo, e o agente continua o mesmo.', 'The infrastructure is in code. The services underneath change, and the agent stays the same.')}</p></div>
+          </li>
+          <li class="wide"><h3>{t('Agora é um agente', 'Now it’s an agent')}</h3><div><p>{t('Eu conheço essa sequência e sei em que ponto ela costuma quebrar. Me conta em qual pergunta você está.', 'I know this sequence and where it tends to break. Tell me which question you are on.')}</p><p class="acts"><a class="btn solid" href="#contato">{t('Agendar uma demo', 'Book a demo')}</a></p></div></li>
+        </ol>
+        <div class="jump" id="jump"></div>
+      </div>
+    </div>
+  </div>
+</section>

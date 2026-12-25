@@ -1,12 +1,27 @@
 # pavincius.dev
 
-Site estático, sem dependências. Precisa só do Node 18 ou mais novo.
+Site estático em [Astro](https://astro.build), sem biblioteca no navegador. Precisa do Node 22.23.4 ou mais novo.
 
 ```bash
-node build.mjs
+npm ci
 ```
 
-Gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, mais sitemap e robots.txt.
+```bash
+npm run dev
+```
+
+`npm run dev` abre o site em `localhost:4321` e atualiza sozinho. `npm run build` gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, mais sitemap e robots.txt.
+
+## Como está organizado
+
+| Pasta | O que tem |
+|---|---|
+| `src/pages/` | Os quatro endereços, o sitemap e o robots.txt |
+| `src/components/` | Uma seção por arquivo; `Inicio.astro` diz a ordem delas |
+| `src/layouts/Base.astro` | O que toda página repete: cabeçalho, topo, rodapé e script |
+| `src/scripts/` | O JavaScript de cada seção; `pagina.js` liga tudo |
+| `src/lib/` | Idiomas, endereços e textos de busca |
+| `src/styles/global.css` | Todo o CSS |
 
 ## O que mudar e onde
 
@@ -14,22 +29,23 @@ Gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, m
 |---|---|
 | Domínio, e-mail, LinkedIn, GitHub | `src/site.json` |
 | Habilidades de cada trabalho (página da trilha) | `src/trilha.json` |
-| Textos | `src/template.html`, no formato `[[português||inglês]]` |
-| Título da abertura: palavras que se alternam | `WORDS` na função `headline`, em `src/main.js`; a maior palavra também vai em `data-max` no `src/template.html` |
-| Seção PAiV: textos | `#steps` em `src/template.html` |
-| Seção PAiV: quem entra, quebra e conserta em cada etapa | `STAGES` na função `signature`, em `src/main.js` |
-| Seção "O que o agente pode saber": as três posições | textos com `data-v` em `#peri` e `#tell`, no `src/template.html` |
-| Dados da demo de avaliação | função `evaluate`, em `src/main.js` |
-| Player da seção de voz: legendas e tempos | `CALLS` na função `call`, em `src/main.js` |
+| Textos | o componente da seção em `src/components/`, no formato `t('português', 'inglês')` |
+| Título e descrição nas buscas | `src/lib/site.ts` |
+| Título da abertura: palavras que se alternam | `WORDS` em `src/scripts/titulo.js`; a maior palavra também vai em `data-max` no `src/components/Abertura.astro` |
+| Seção PAiV: textos | `#steps` em `src/components/Paiv.astro` |
+| Seção PAiV: quem entra, quebra e conserta em cada etapa | `STAGES` em `src/scripts/paiv.js` |
+| Seção "O que o agente pode saber": as três posições | textos com `data-v` em `src/components/Saber.astro` |
+| Dados da demo de avaliação | `src/scripts/avaliacao.js` |
+| Player da seção de voz: legendas e tempos | `CALLS` em `src/scripts/ligacao.js` |
 | Player da seção de voz: áudio | `src/assets/voz/<idioma>.mp3` é o que toca; `<idioma>.json` é o desenho do espectro |
-| Para onde vai o botão "Agendar uma demo" | seção `#contato` em `src/template.html`; o e-mail sai de `src/site.json` |
-| Fundo de pixels da abertura e o convite | texto em `#peek`, no `src/template.html`; desenho na função `field`, em `src/main.js` |
-| Cores | topo de `src/style.css` |
-| Foto do "Sobre mim" | `src/assets/foto.webp`, ampliada de um original de 400 px. Para trocar, salve por cima (ou use `foto.jpg`) com pelo menos 1400 px |
+| Para onde vai o botão "Agendar uma demo" | `src/components/Contato.astro`; o e-mail sai de `src/site.json` |
+| Fundo de pixels da abertura e o convite | texto em `#peek`, no `src/components/Abertura.astro`; desenho em `src/scripts/fundo.js` |
+| Cores | topo de `src/styles/global.css` |
+| Foto do "Sobre mim" | `src/assets/foto.webp`, ampliada de um original de 400 px. Para trocar, salve por cima com pelo menos 1400 px; os tamanhos menores saem sozinhos |
 
-`node build.mjs --preview` gera `preview/`, uma página só com as quatro telas embutidas, para mostrar antes de publicar.
+`npm run previa` gera `preview/`, uma página só com as quatro telas embutidas, para mostrar antes de publicar.
 
-As imagens de compartilhamento são `src/assets/og-pt.png` e `og-en.png`. Se mudar a frase principal, refaça as duas.
+As imagens de compartilhamento são `public/assets/og-pt.png` e `og-en.png`. Se mudar a frase principal, refaça as duas.
 
 Fonte: Host Grotesk, licença OFL (`src/fonts/OFL-host-grotesk.txt`).
 
@@ -40,7 +56,7 @@ As vozes foram geradas em [elevenlabs.io](https://elevenlabs.io) (Rafaella e The
 1. Salve cada voz separada em `src/voz/<idioma>-agente.mp3` e `src/voz/<idioma>-cliente.mp3`, com a mesma duração.
 2. Salve a mistura das duas em `src/assets/voz/<idioma>.mp3`.
 3. Rode `node scripts/espectro.mjs` (precisa do ffmpeg) para refazer o desenho.
-4. Acerte as falas e os tempos em `CALLS`, em `src/main.js`.
+4. Acerte as falas e os tempos em `CALLS`, em `src/scripts/ligacao.js`.
 
 ## Medir antes de mudar
 
@@ -51,7 +67,9 @@ Os scripts de `medicao/` precisam só do Playwright (`npm i -D playwright`). A v
 | `node medicao/tempo.mjs referencia dist` | Primeira pintura, nome desenhado, bloqueio e peso em um celular simulado |
 | `node medicao/imagens.mjs referencia dist` | 16 capturas iguais pixel a pixel (4 páginas em 4 larguras) |
 | `node medicao/micro.mjs` | Cada micro-animação, com e sem movimento reduzido |
+| `node medicao/voz.mjs` | O player toca, se despede e volta ao repouso nos três idiomas |
 | `node medicao/vida.mjs` | A página pode ser montada várias vezes sem duplicar botão nem áudio |
 
 Em 24 de dezembro de 2026, com o CSS dentro da página e o espectro calculado na geração, a primeira pintura foi de 1.644 para 936 ms.
 
+Na passagem para o Astro, em 25 de dezembro de 2026, as 16 capturas ficaram iguais, fora o fundo animado (`.field`) e as duas imagens, que passaram a ter versões menores. A velocidade é a mesma. A primeira carga caiu de 55,8 para 50,5 KB.
