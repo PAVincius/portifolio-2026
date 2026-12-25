@@ -1,4 +1,13 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "portifolio-2026-eta\\.vercel\\.app" }],
+      "destination": "https://pavincius.dev/$1",
+      "permanent": true
+    }
+  ]
 }
