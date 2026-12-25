@@ -1,5 +1,5 @@
 import { evaluate } from './avaliacao.js';
-import { OUTFAST, cleanup, destroy, hear, move } from './base.js';
+import { cleanup, destroy, hear } from './base.js';
 import { where } from './fronteira.js';
 import { field } from './fundo.js';
 import { call } from './ligacao.js';
@@ -42,23 +42,6 @@ function init() {
   showUp();
   hear(up, 'click', e => { e.preventDefault(); scrollTo({ top: 0 }); document.querySelector('.home').focus({ preventScroll: true }); });
   cleanup.push(() => cancelAnimationFrame(tick));
-  const copy = document.getElementById('copy');
-  if (copy) {
-    const label = copy.textContent, out = document.getElementById('copied');
-    let back = 0;
-    hear(copy, 'click', async () => {
-      clearTimeout(back);
-      try {
-        await navigator.clipboard.writeText(copy.dataset.email);
-        out.className = 'sr'; out.textContent = pt ? 'E-mail copiado.' : 'Email copied.'; // só para o leitor de tela: a vista está no botão
-        copy.style.minWidth = copy.offsetWidth + 'px';
-        copy.innerHTML = `<i class="sq" aria-hidden="true"></i>${pt ? 'Copiado' : 'Copied'}`;
-        move(copy.firstChild, [{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 130, easing: OUTFAST });
-        back = setTimeout(() => { copy.textContent = label; out.textContent = ''; }, 2000);
-      } catch { out.className = ''; out.textContent = pt ? 'Não deu para copiar. Selecione o endereço ao lado.' : 'Could not copy. Select the address instead.'; }
-    });
-    cleanup.push(() => { clearTimeout(back); copy.textContent = label; });
-  }
 }
 // a prévia e os testes montam e desmontam a página por aqui
 window.portfolioInit = init;
