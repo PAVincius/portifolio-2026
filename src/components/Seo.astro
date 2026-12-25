@@ -20,6 +20,8 @@ const dados = {
     address: { '@type': 'PostalAddress', addressLocality: 'Goiânia', addressRegion: 'GO', addressCountry: 'BR' },
   },
 };
+// O nome que o Google mostra ao lado do endereço sai daqui, e só da página inicial
+const casa = { '@context': 'https://schema.org', '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name: 'Vinícius Araújo', alternateName: ['Vinícius Prates Araújo', Astro.site!.host], inLanguage: ['pt-BR', 'en'], publisher: { '@id': abs('/#person') } };
 ---
 <title>{titulo}</title>
 <meta name="description" content={descricao}>
@@ -39,3 +41,4 @@ const dados = {
 <meta property="og:locale" content={pt ? 'pt_BR' : 'en_US'}>
 <meta name="twitter:card" content="summary_large_image">
 <script is:inline type="application/ld+json" set:html={JSON.stringify(dados)} />
+{pagina === 'inicio' && <script is:inline type="application/ld+json" set:html={JSON.stringify(casa)} />}

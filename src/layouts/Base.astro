@@ -16,7 +16,8 @@ const { pagina } = Astro.props, { t, pt, lang } = idioma(Astro.currentLocale);
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1d46ff">
 <Seo pagina={pagina} />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='360 30 760 760'%3E%3Cpath fill='%231d46ff' d='M360 30h760v760H360z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='74' stroke-linecap='round' stroke-linejoin='round' d='M447 700L690 130 932 700M590 520h190M826 215l200 485M785 130v1'/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href={fonte} as="font" type="font/woff2" crossorigin>
 </head>
 <body>

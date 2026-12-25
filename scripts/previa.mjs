@@ -14,7 +14,7 @@ const moldes = [['home-en', 'en/'], ['trail-pt', 'trilha/'], ['trail-en', 'en/pa
 writeFileSync(out + 'index.html', pagina('')
   .replace('<script type="module" src=', '<script defer src=')
   .replace(/<title>[\s\S]*?<\/title>/, `<title>Portfólio Vinícius Araújo</title>\n${busca}`)
-  .replace(/<link rel="(?:canonical|alternate)"[^>]*>|<meta (?:property="og:|name="twitter:)[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+  .replace(/<link rel="(?:canonical|alternate|icon|apple-touch-icon)"[^>]*>|<meta (?:property="og:|name="twitter:)[^>]*>|<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
   .replace('</head>', '<script defer src="preview.js"></script>\n</head>') // roda antes do script da página e guarda o HTML ainda intocado
   .replace('</body>', moldes + '\n</body>'));
 writeFileSync(out + 'preview.js', `// Só na prévia: troca de idioma e de página sem navegar. No site final cada uma tem a própria URL.
