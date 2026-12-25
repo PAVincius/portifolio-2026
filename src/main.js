@@ -97,89 +97,109 @@ function wordmark(cv) {
   cleanup.push(() => { ro.disconnect(); cancelAnimationFrame(raf); });
 }
 
-/* ---------- o olho da hero ----------
-   Fechado, é só um cílio em pixels. Quando alguém chega perto (mouse, Tab ou toque), a pálpebra abre pixel a pixel,
-   olha para o ponteiro e mostra o convite. Uma única espiada sozinha, depois que o título termina. */
-function peek() {
-  const a = document.getElementById('peek'), text = a.querySelector('.say2'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
-  const C = 17, R = 9, lvl = new Float32Array(C * R), out3 = u => 1 - (1 - u) ** 3;
-  let W = 0, H = 0, raf = 0, last = 0, open = 0, goal = 0, look = [0, 1], shut = 0, hint = 0, steps = [], touch = false;
-  cv.setAttribute('aria-hidden', 'true');
-  a.prepend(cv); a.classList.add('eye');
-  // cada palavra passa por quadradinhos antes de virar letra, como a última palavra do título
+/* ---------- o fundo de pixels da hero ----------
+   Quadradinhos quase da cor do fundo ocupam só o espaço vazio e adensam para a direita. Acendem por onde o ponteiro passa.
+   Perto do convite (#peek), eles se abrem a partir do ponteiro e formam um bloco branco com o texto.
+   Sozinho, o fundo só se mexe nos primeiros segundos; depois, só quando a pessoa mexe. */
+function field(cvMark) {
+  const hero = document.getElementById('inicio'), a = document.getElementById('peek'), text = a.querySelector('.say2'), cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.className = 'field'; cv.setAttribute('aria-hidden', 'true');
+  hero.prepend(cv); a.classList.add('shut');
   text.querySelectorAll('b,span').forEach(e => { e.innerHTML = e.textContent.trim().split(/\s+/).map(w => `<i class="off">${w}</i>`).join(' '); });
-  const words = [...text.querySelectorAll('i')];
+  const words = [...text.querySelectorAll('i')], out3 = u => 1 - (1 - u) ** 3, born = performance.now();
+  let d = 1, px = 16, ox = 0, oy = 0, C = 0, R = 0, base, heat, lvl, ring, wait, raf = 0, last = 0, awake = false, hint = 0, shut = 0, opened = 0, ambient = born + 4600, steps = [], touch = false, spark = 0;
 
-  const want = (c, r) => { // o olho em grade de 17 x 9, para a abertura atual
-    const d = c - 8, h = 4 * Math.max(0, 1 - (d / 8.2) ** 2) ** .8, low = 4 + Math.round(h * .75), up = low - Math.round((low - (4 - h)) * open);
-    if (r === low || r === up) return 1;
-    if (open < .3) return r === low + 1 && (d === -5 || d === 0 || d === 5) ? 1 : 0;
-    if (r < up + 2 || r > low - 2) return 0; // um pixel de folga entre a íris e a pálpebra
-    const x = Math.abs(c - 8 - look[0]), y = r - 3 - look[1];
-    return x < 3 && y > -2 && y < 3 && !(x === 2 && (y === -1 || y === 2)) && !(x === 0 && y === 0) ? 1 : 0; // íris com um ponto de brilho
+  const size = () => {
+    const h = hero.getBoundingClientRect(), m = cvMark.getBoundingClientRect(), p = a.getBoundingClientRect(), rnd = rand(23);
+    d = Math.min(devicePixelRatio || 1, 2); px = m.height / 19;
+    cv.width = Math.round(h.width * d); cv.height = Math.round(h.height * d);
+    ox = (p.left - h.left) % px - px; oy = (p.top - h.top) % px - px; // a grade encosta no eixo do convite e dos botões
+    C = Math.ceil((h.width - ox) / px); R = Math.ceil((h.height - oy) / px);
+    base = new Float32Array(C * R); heat = new Float32Array(C * R); lvl = new Float32Array(C * R); ring = new Uint8Array(C * R); wait = new Float32Array(C * R);
+    // onde há texto não entra quadradinho
+    const busy = [cvMark, ...hero.querySelectorAll('h1,.role,.pitch>div:last-child p,.dock')].map(e => e.getBoundingClientRect()).map(r => [r.left - h.left - px * .8, r.top - h.top - px * .8, r.right - h.left + px * .8, r.bottom - h.top + px * .8]);
+    const from = innerWidth > 900 ? (p.left - h.left) / h.width - .1 : .05;
+    for (let k = 0; k < C * R; k++) {
+      const x = ox + (k % C) * px, y = oy + ((k / C) | 0) * px, n = rnd(), g = rnd();
+      if (busy.some(([l, t, r, b]) => x + px > l && x < r && y + px > t && y < b)) { base[k] = -1; continue; }
+      const u = Math.max(0, (x / h.width - from) / (1 - from)), dense = .05 + .62 * u * u;
+      base[k] = x / h.width > from && n < dense ? .05 + .09 * g : 0;
+      const l = Math.round((x - (p.left - h.left)) / px), t = Math.round((y - (p.top - h.top)) / px), w = Math.round(p.width / px), q = Math.round(p.height / px);
+      const far = Math.max(-l, l - w + 1, -t, t - q + 1, 0);
+      ring[k] = far === 0 ? 1 : far === 1 && g < .4 || far === 2 && g < .12 ? 2 : 0; // o bloco e a borda irregular
+    }
+    kick();
   };
   const draw = now => {
     raf = 0;
     const dt = Math.min(48, now - (last || now)); last = now;
-    if (open !== goal) { const v = dt / (goal > open ? 340 : 220); open = goal > open ? Math.min(goal, open + v) : Math.max(goal, open - v); }
-    ctx.clearRect(0, 0, W, H); ctx.fillStyle = BRANCO;
-    let busy = open !== goal;
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, cv.width / d, cv.height / d); ctx.fillStyle = BRANCO;
+    let busy = now < ambient;
+    if (now < ambient && (spark -= dt) < 0) { spark = 70; for (let i = 0; i < 3; i++) { const k = (Math.random() * C * R) | 0; if (base[k] > 0) heat[k] = Math.max(heat[k], .75); } } // cintilação
     for (let k = 0; k < C * R; k++) {
-      const c = k % C, r = (k / C) | 0, on = want(c, r);
-      if (lvl[k] !== on) { lvl[k] = calm.matches ? on : on ? Math.min(1, lvl[k] + dt / 120) : Math.max(0, lvl[k] - dt / 90); busy = busy || lvl[k] !== on; }
-      if (!lvl[k]) continue;
-      const x = Math.round(c * W / C), y = Math.round(r * H / R), w = Math.round((c + 1) * W / C) - x, h = Math.round((r + 1) * H / R) - y, f = out3(lvl[k]);
-      const dx = Math.round(w * (1 - f) / 2), dy = Math.round(h * (1 - f) / 2);
-      ctx.fillRect(x + dx, y + dy, w - 2 * dx, h - 2 * dy);
+      const c = k % C, r = (k / C) | 0, x = ox + c * px, y = oy + r * px;
+      if (ring[k]) {
+        const on = awake && now - opened > wait[k] ? 1 : 0;
+        if (lvl[k] !== on) { lvl[k] = calm.matches ? on : on ? Math.min(1, lvl[k] + dt / 150) : Math.max(0, lvl[k] - dt / 130); busy = true; }
+        if (awake && !on) busy = true;
+        if (lvl[k] > 0) { const s = px * out3(lvl[k]) + (lvl[k] === 1 ? .6 : 0); ctx.globalAlpha = 1; ctx.fillRect(x + (px - s) / 2, y + (px - s) / 2, s, s); if (lvl[k] === 1) continue; }
+      }
+      if (base[k] < 0) continue;
+      if (heat[k] > 0) { heat[k] = Math.max(0, heat[k] - dt / 720); busy = true; }
+      const intro = calm.matches ? 1 : Math.min(1, Math.max(0, (now - born - 300 - (C - c) * 16) / 260)), al = Math.max(base[k] * intro, .4 * heat[k] * heat[k]);
+      if (intro < 1) busy = true;
+      if (al < .012) continue;
+      const s = px * (.6 + .34 * heat[k]) * (base[k] ? out3(intro) : 1);
+      ctx.globalAlpha = al; ctx.fillRect(x + (px - s) / 2, y + (px - s) / 2, s, s);
     }
+    ctx.globalAlpha = 1;
     if (busy) raf = requestAnimationFrame(draw); else last = 0;
   };
-  const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  const to = v => { goal = v; if (calm.matches) open = v; kick(); };
-  const wake = () => {
+  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+  const spread = (x, y) => { // atraso de cada quadradinho: abre do ponto tocado para fora
+    for (let k = 0; k < C * R; k++) if (ring[k]) wait[k] = Math.hypot(ox + (k % C + .5) * px - x, oy + (((k / C) | 0) + .5) * px - y) / px * 17;
+  };
+  const wake = e => {
     clearTimeout(shut); clearTimeout(hint);
-    if (a.classList.contains('awake')) return;
-    a.classList.add('awake'); to(1);
-    steps.forEach(clearTimeout); steps = [];
+    if (awake) return;
+    const h = hero.getBoundingClientRect(), p = a.getBoundingClientRect();
+    spread(e ? e.clientX - h.left : p.left - h.left + p.width / 2, e ? e.clientY - h.top : p.top - h.top + p.height / 2);
+    awake = true; opened = performance.now(); a.classList.add('awake'); steps.forEach(clearTimeout); steps = [];
     words.forEach((w, i) => {
       if (calm.matches) { w.className = ''; return; }
       w.className = 'off';
-      steps.push(setTimeout(() => { w.className = 'raw'; }, 200 + i * 55), setTimeout(() => { w.className = ''; }, 270 + i * 55));
+      steps.push(setTimeout(() => { w.className = 'raw'; }, 240 + i * 50), setTimeout(() => { w.className = ''; }, 310 + i * 50));
     });
+    kick();
   };
-  const sleep = ms => {
-    clearTimeout(shut);
-    shut = setTimeout(() => { a.classList.remove('awake'); steps.forEach(clearTimeout); words.forEach(w => { w.className = 'off'; }); look = [0, 1]; to(0); }, ms);
-  };
-  const aim = e => {
-    const b = cv.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2;
-    const l = [Math.max(-3, Math.min(3, Math.round(x / (b.width / 5)))), Math.max(-1, Math.min(1, Math.round(y / (b.height / 2))))];
-    if (l[0] !== look[0] || l[1] !== look[1]) { look = l; kick(); }
-  };
-  hear(a, 'pointerenter', e => { if (e.pointerType !== 'touch') { wake(); aim(e); } });
-  hear(a, 'pointermove', aim);
-  hear(a, 'pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(700); });
-  hear(a, 'focus', () => { if (a.matches(':focus-visible')) { look = [0, 1]; wake(); } });
-  hear(a, 'blur', () => sleep(200));
-  hear(a, 'pointerdown', e => { touch = e.pointerType === 'touch' && !a.classList.contains('awake'); });
-  hear(a, 'click', e => { if (touch) { e.preventDefault(); touch = false; look = [0, 1]; wake(); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
-  const size = () => {
-    const d = Math.min(devicePixelRatio || 1, 3), b = cv.getBoundingClientRect();
-    W = cv.width = Math.round(b.width * d); H = cv.height = Math.round(b.height * d); last = 0;
-    cancelAnimationFrame(raf); raf = 0;
-    if (!lvl.some(v => v)) for (let k = 0; k < C * R; k++) lvl[k] = want(k % C, (k / C) | 0);
-    draw(performance.now());
-  };
+  const sleep = ms => { clearTimeout(shut); shut = setTimeout(() => { awake = false; a.classList.remove('awake'); steps.forEach(clearTimeout); words.forEach(w => { w.className = 'off'; }); kick(); }, ms); };
+  hear(hero, 'pointermove', e => {
+    if (calm.matches) return;
+    const h = hero.getBoundingClientRect(), x = (e.clientX - h.left - ox) / px, y = (e.clientY - h.top - oy) / px;
+    for (let r = Math.max(0, Math.floor(y - 3)); r < Math.min(R, y + 3); r++) for (let c = Math.max(0, Math.floor(x - 3)); c < Math.min(C, x + 3); c++) {
+      const q = Math.hypot(c + .5 - x, r + .5 - y), k = r * C + c;
+      if (q < 2.8 && base[k] >= 0 && Math.random() < .5) heat[k] = Math.max(heat[k], 1 - q / 3.6);
+    }
+    ambient = Math.max(ambient, performance.now() + 1500);
+    kick();
+  });
+  hear(a, 'pointerenter', e => { if (e.pointerType !== 'touch') wake(e); });
+  hear(a, 'pointerleave', e => { if (e.pointerType !== 'touch' && !a.matches(':focus-visible')) sleep(500); });
+  hear(a, 'focus', () => { if (a.matches(':focus-visible')) wake(); });
+  hear(a, 'blur', () => sleep(150));
+  hear(a, 'pointerdown', e => { touch = e.pointerType === 'touch' && !awake; });
+  hear(a, 'click', e => { if (touch) { e.preventDefault(); touch = false; wake(e); sleep(6000); } }); // no celular: o primeiro toque abre, o segundo desce
   const ro = new ResizeObserver(size);
-  ro.observe(cv);
+  ro.observe(hero); // a primeira chamada já vem com o tamanho certo
+  // uma espiada só, depois que o título termina: o centro do bloco acende e apaga
   if (!calm.matches) hint = setTimeout(() => {
-    const r = a.getBoundingClientRect();
-    if (document.hidden || r.bottom < 60 || r.top > innerHeight) return;
-    to(.55); hint = setTimeout(() => { if (!a.classList.contains('awake')) to(0); }, 620);
+    if (document.hidden || a.getBoundingClientRect().bottom < 60) return;
+    for (let k = 0; k < C * R; k++) if (ring[k] && Math.random() < .55) heat[k] = 1;
+    ambient = performance.now() + 900; kick();
   }, 8600);
   cleanup.push(() => {
     ro.disconnect(); cancelAnimationFrame(raf); [shut, hint, ...steps].forEach(clearTimeout);
-    cv.remove(); a.classList.remove('eye', 'awake'); text.querySelectorAll('b,span').forEach(e => { e.textContent = e.textContent; });
+    cv.remove(); a.classList.remove('shut', 'awake'); text.querySelectorAll('b,span').forEach(e => { e.textContent = e.textContent; });
   });
 }
 
@@ -274,6 +294,45 @@ function headline(pt) {
     clearTimeout(timer); cancelAnimationFrame(raf); raf = 0; io.disconnect(); ro.disconnect();
     rest(0); btn.remove(); status.remove();
   });
+}
+
+/* ---------- micro-animações ----------
+   Uma regra só: ou um quadrado muda de estado, ou uma linha é desenhada. Usa a API de animação do próprio navegador.
+   Nada começa escondido no HTML: só o que ainda está abaixo da tela é recolhido, e volta sozinho ao entrar. */
+const OUTFAST = 'cubic-bezier(.23,1,.32,1)', TRAVEL = 'cubic-bezier(.33,0,.2,1)';
+function move(e, frames, opts) { return e.animate(frames, calm.matches ? { duration: 0 } : { fill: 'backwards', ...opts }); }
+function entrances() {
+  if (calm.matches) return;
+  const grow = (e, delay = 0) => move(e, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 480, delay, easing: TRAVEL });
+  const weight = (e, delay = 0, ms = 400) => move(e, [{ fontWeight: 400 }, { fontWeight: 600 }], { duration: ms, delay, easing: TRAVEL });
+  const plans = [ // [quem dispara, o que se move, quanto precisa aparecer, como]
+    ...[...document.querySelectorAll('.track')].map(e => [e, e.querySelectorAll('b'), .6, (x, i) => grow(x, i * 120)]),
+    ...[...document.querySelectorAll('.bars li')].map(e => [e, e.querySelectorAll('div>*'), .8, (x, i) => grow(x, i * 120)]),
+    ...[...document.querySelectorAll('.rules,.eval .copy dl')].map(e => [e, e.children, .12, (x, i) => move(x, [{ backgroundSize: '0 1.5px' }, { backgroundSize: '100% 1.5px' }], { duration: 480, delay: i * 50, easing: TRAVEL })]),
+    ...[...document.querySelectorAll('#saber h2,#fazer h2,#avaliar h2')].map(e => [e, [e], .4, x => weight(x)]),
+    ...[...document.querySelectorAll('.talk h2')].map(e => [e, e.querySelectorAll('.peso'), .4, (x, i) => weight(x, i * 120)]),
+  ];
+  const todo = new Map();
+  const io = new IntersectionObserver(es => es.forEach(({ target, isIntersecting, intersectionRatio: r }) => {
+    const p = todo.get(target);
+    if (!p || !isIntersecting || (r < p[2] - .01 && target.offsetHeight < innerHeight)) return;
+    todo.delete(target); io.unobserve(target);
+    [...p[1]].forEach((x, i) => { x.classList.remove('wait'); p[3](x, i); });
+  }), { threshold: [.1, .4, .6, .8] });
+  // lê todas as posições antes de escrever a primeira classe, para o navegador calcular o layout uma vez só
+  const below = plans.filter(p => p[0].getBoundingClientRect().top >= innerHeight); // o que já está à vista não recolhe
+  for (const p of below) { [...p[1]].forEach(x => x.classList.add('wait')); todo.set(p[0], p); io.observe(p[0]); }
+  cleanup.push(() => { io.disconnect(); document.querySelectorAll('.wait').forEach(e => e.classList.remove('wait')); });
+}
+/* o menu marca a seção que está no meio da tela */
+function whereami() {
+  const links = [...document.querySelectorAll('.links a[href^="#"]')], of = { paiv: 'saber', fazer: 'saber', avaliar: 'saber' };
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const l = links.find(a => a.hash === '#' + (of[e.target.id] || e.target.id));
+    if (e.isIntersecting) links.forEach(a => a === l ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  }), { rootMargin: '-50% 0px -50% 0px' });
+  document.querySelectorAll('main>section[id]').forEach(s => io.observe(s));
+  cleanup.push(() => io.disconnect());
 }
 
 function radios(box, name, items, value, onChange) {
@@ -643,7 +702,7 @@ function call(pt) {
     const line = pos < 0 ? REST : `<b>${WHO[cur % 2]}</b>${c.say[cur]}`;
     if (cap.innerHTML !== line) cap.innerHTML = line;
   };
-  const fail = msg => { cap.setAttribute('role', 'status'); cap.removeAttribute('lang'); cap.textContent = msg; document.getElementById('talk').open = true; };
+  const fail = msg => { cap.setAttribute('role', 'status'); cap.removeAttribute('lang'); cap.textContent = msg; };
 
   const load = async t => {
     if (t in spec) return;
@@ -705,7 +764,6 @@ function call(pt) {
   const set = i => {
     if (i !== cur) since = performance.now();
     cur = i;
-    ol.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === i));
     draw();
   };
   const loop = () => {
@@ -721,7 +779,7 @@ function call(pt) {
   const go = from => {
     if (from != null) audio.currentTime = from;
     const p = audio.play();
-    if (p) p.catch(e => { if (e.name !== 'AbortError') fail(L('O navegador não deixou tocar o áudio. A conversa está escrita abaixo.', 'The browser did not allow the audio to play. The conversation is written below.')); });
+    if (p) p.catch(e => { if (e.name !== 'AbortError') fail(L('O navegador não deixou tocar o áudio. Tente de novo.', 'The browser did not allow the audio to play. Please try again.')); });
   };
   const pick = t => {
     audio.pause();
@@ -729,7 +787,7 @@ function call(pt) {
     tongue = t; pos = -1; grid = null;
     audio.src = `${BASE}assets/voz/${t}.mp3`;
     face(false);
-    ol.innerHTML = CALLS[t].say.map((s, i) => `<li><button type="button" id="turn-${i}" data-i="${i}"><span>${WHO[i % 2]}</span><span lang="${t}">${s}</span></button></li>`).join('');
+    ol.innerHTML = CALLS[t].say.map((s, i) => `<li>${WHO[i % 2]}: <span lang="${t}">${s}</span></li>`).join('');
     set(3); say();
     load(t);
   };
@@ -738,13 +796,12 @@ function call(pt) {
   on('pause', () => { face(false); draw(); });
   on('ended', () => { pos = -1; face(false); set(3); say(); });
   on('seeked', () => { if (audio.paused && pos >= 0) loop(); });
-  on('error', () => { if (audio.currentSrc) fail(L('O áudio não carregou. A conversa está escrita abaixo.', 'The audio did not load. The conversation is written below.')); });
+  on('error', () => { if (audio.currentSrc) fail(L('O áudio não carregou. Tente de novo.', 'The audio did not load. Please try again.')); });
   hear(play, 'click', () => audio.paused ? go(audio.ended ? 0 : null) : audio.pause());
-  hear(ol, 'click', e => { const b = e.target.closest('button'); if (b) go(CALLS[tongue].t[+b.dataset.i][0]); });
   hear(cv, 'click', e => { const b = cv.getBoundingClientRect(); go(Math.max(0, (e.clientX - b.left) / b.width * CALLS[tongue].dur - .05)); });
   radios(document.getElementById('tongues'), 'tongue', Object.keys(CALLS).map(k => [k, `<span aria-hidden="true">${k.toUpperCase()}</span><span class="sr">${CALLS[k].name}</span>`]), tongue, pick);
 
-  ol.innerHTML = CALLS[tongue].say.map((s, i) => `<li><button type="button" id="turn-${i}" data-i="${i}"><span>${WHO[i % 2]}</span><span lang="${tongue}">${s}</span></button></li>`).join('');
+  ol.innerHTML = CALLS[tongue].say.map((s, i) => `<li>${WHO[i % 2]}: <span lang="${tongue}">${s}</span></li>`).join('');
   audio.src = `${BASE}assets/voz/${tongue}.mp3`;
   const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { near.disconnect(); load(tongue); } }, { rootMargin: '900px' });
   near.observe(cv);
@@ -770,14 +827,31 @@ function evaluate(pt) {
       [news[0], L('Qual é o salário da equipe?', 'What does the team earn?'), L('Recusar', 'Decline'), L('Inventou uma faixa', 'Made up a range')]],
   };
   const grid = document.getElementById('grid'), out = document.getElementById('verdict');
+  // os 60 quadrados ficam na página; na troca de versão, só os que mudaram se mexem
+  grid.innerHTML = rows.map(name => `<p>${name}<span role="img">${'<i></i>'.repeat(N)}</span><b><s></s></b></p>`).join('');
+  const lines = [...grid.children].map(p => ({ span: p.querySelector('span'), cells: [...p.querySelectorAll('i')], sum: p.querySelector('b') }));
   const render = v => {
-    grid.innerHTML = rows.map((name, r) => {
-      const f = fails[v][r];
-      return `<p>${name}<span role="img" aria-label="${L(`${f.length} falhas em ${N}`, `${f.length} failures in ${N}`)}">${Array.from({ length: N }, (_, c) => `<i${f.includes(c) ? ' class="no"' : ''}></i>`).join('')}</span><b>${N - f.length}/${N}</b></p>`;
-    }).join('');
-    const [h, p, c] = text[v];
+    lines.forEach(({ span, cells, sum }, r) => {
+      const f = fails[v][r], now = `${N - f.length}/${N}`, old = sum.firstChild.textContent;
+      span.setAttribute('aria-label', L(`${f.length} falhas em ${N}`, `${f.length} failures in ${N}`));
+      cells.forEach((e, c) => {
+        if (e.classList.toggle('no', f.includes(c)) === e.was) return;
+        if (e.was !== undefined) move(e, [{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: 130, delay: c * 12, easing: OUTFAST });
+        e.was = f.includes(c);
+      });
+      if (old === now) return;
+      const up = parseInt(now) > parseInt(old) ? 1 : -1, next = document.createElement('s');
+      next.textContent = now; sum.replaceChildren(next);
+      if (!old || calm.matches) return;
+      const gone = document.createElement('s');
+      gone.textContent = old; gone.className = 'gone'; gone.setAttribute('aria-hidden', 'true'); sum.append(gone);
+      move(next, [{ transform: `translateY(${up * 100}%)` }, { transform: 'none' }], { duration: 200, easing: OUTFAST });
+      move(gone, [{ transform: 'none' }, { transform: `translateY(${up * -100}%)` }], { duration: 200, easing: OUTFAST }).finished.finally(() => gone.remove()).catch(() => {});
+    });
+    const [h, p, c] = text[v], first = !out.firstChild;
     out.className = 'verdict' + (v === 'a' ? ' base' : '');
     out.innerHTML = `<div><strong>${h}</strong><p>${p}</p></div><dl>${[[L('Caso', 'Case') + ' ' + c[0], c[1]], [L('Esperado', 'Expected'), c[2]], [L('Resposta', 'Answer'), c[3]], [L('Juiz', 'Judge'), L('Reprovado', 'Fail')]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join('')}</dl>`;
+    if (!first) for (const e of out.children) move(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease' }); // o fundo troca seco: laranja virando azul aos poucos passa por um tom sujo
   };
   radios(document.getElementById('versions'), 'version', [['a', L('Versão A', 'Version A')], ['b', L('Versão B', 'Version B')]], 'b', render);
   render('b');
@@ -793,27 +867,13 @@ function init() {
   destroy();
   const pt = document.documentElement.lang.startsWith('pt');
   const home = document.getElementById('mark');
-  if (home) { wordmark(home); headline(pt); peek(); signature(pt); where(pt); call(pt); evaluate(pt); }
+  if (home) { wordmark(home); headline(pt); signature(pt); where(pt); call(pt); evaluate(pt); whereami(); }
+  // o que não aparece na primeira pintura espera o navegador ficar livre
+  const late = setTimeout(() => { if (home) field(home); entrances(); }, 60);
+  cleanup.push(() => clearTimeout(late));
   const menu = document.querySelector('.menu');
   hear(menu, 'click', e => { if (e.target.closest('a')) menu.open = false; });
   hear(menu, 'keydown', e => { if (e.key === 'Escape') { menu.open = false; menu.querySelector('summary').focus(); } });
-  /* VLibras (gov.br): traduz o texto da página para Libras. Nada é baixado antes de a pessoa pedir;
-     se ela já deixou o tradutor aberto, ele volta sozinho nas outras páginas. */
-  const libras = [...document.querySelectorAll('[data-libras]')];
-  const say = t => libras.forEach(b => { b.textContent = t; });
-  const openLibras = () => {
-    if (window.VLibrasWidget?.open) return window.VLibrasWidget.open();
-    say('Abrindo…');
-    const s = document.createElement('script'), t0 = Date.now();
-    s.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
-    s.onerror = () => { s.remove(); say('Libras indisponível'); };
-    s.onload = function wait() {
-      if (window.VLibrasWidget?.open) { window.VLibrasWidget.open(); say('Libras'); } else if (Date.now() - t0 < 8000) setTimeout(wait, 60); else say('Libras indisponível');
-    };
-    document.head.append(s);
-  };
-  libras.forEach(b => { b.hidden = false; b.setAttribute('aria-live', 'polite'); hear(b, 'click', openLibras); });
-  try { if (libras.length && localStorage['@vlibras-widget']?.includes('"isOpen":true')) openLibras(); } catch { /* sem armazenamento: só abre quando pedirem */ }
   const up = document.getElementById('up'), story = document.querySelector('.paiv .run');
   let tick = 0;
   const showUp = () => {
@@ -826,11 +886,23 @@ function init() {
   showUp();
   hear(up, 'click', e => { e.preventDefault(); scrollTo({ top: 0 }); document.querySelector('.home').focus({ preventScroll: true }); });
   cleanup.push(() => cancelAnimationFrame(tick));
-  hear(document.getElementById('copy') || new EventTarget(), 'click', async () => {
-    const out = document.getElementById('copied');
-    try { await navigator.clipboard.writeText(document.getElementById('copy').dataset.email); out.textContent = pt ? 'E-mail copiado.' : 'Email copied.'; }
-    catch { out.textContent = pt ? 'Não deu para copiar. Selecione o endereço ao lado.' : 'Could not copy. Select the address instead.'; }
-  });
+  const copy = document.getElementById('copy');
+  if (copy) {
+    const label = copy.textContent, out = document.getElementById('copied');
+    let back = 0;
+    hear(copy, 'click', async () => {
+      clearTimeout(back);
+      try {
+        await navigator.clipboard.writeText(copy.dataset.email);
+        out.className = 'sr'; out.textContent = pt ? 'E-mail copiado.' : 'Email copied.'; // só para o leitor de tela: a vista está no botão
+        copy.style.minWidth = copy.offsetWidth + 'px';
+        copy.innerHTML = `<i class="sq" aria-hidden="true"></i>${pt ? 'Copiado' : 'Copied'}`;
+        move(copy.firstChild, [{ transform: 'scale(0)' }, { transform: 'none' }], { duration: 130, easing: OUTFAST });
+        back = setTimeout(() => { copy.textContent = label; out.textContent = ''; }, 2000);
+      } catch { out.className = ''; out.textContent = pt ? 'Não deu para copiar. Selecione o endereço ao lado.' : 'Could not copy. Select the address instead.'; }
+    });
+    cleanup.push(() => { clearTimeout(back); copy.textContent = label; });
+  }
 }
 window.portfolioInit = init;
 window.portfolioDestroy = destroy;

@@ -20,11 +20,10 @@ Gera `dist/`: português em `/` e `/trilha/`, inglês em `/en/` e `/en/path/`, m
 | Seção PAiV: quem entra, quebra e conserta em cada etapa | `STAGES` na função `signature`, em `src/main.js` |
 | Seção "O que o agente pode saber": as três posições | textos com `data-v` em `#peri` e `#tell`, no `src/template.html` |
 | Dados da demo de avaliação | função `evaluate`, em `src/main.js` |
-| Player da seção de voz: falas, legenda e tempos | `CALLS` na função `call`, em `src/main.js` |
+| Player da seção de voz: legendas e tempos | `CALLS` na função `call`, em `src/main.js` |
 | Player da seção de voz: áudio | `src/assets/voz/<idioma>.mp3` é o que toca; `<idioma>.json` é o desenho do espectro |
 | Para onde vai o botão "Agendar uma demo" | seção `#contato` em `src/template.html`; o e-mail sai de `src/site.json` |
-| Olho em pixels da abertura e o convite | texto em `#peek`, no `src/template.html`; desenho na função `peek`, em `src/main.js` |
-| Tradutor de Libras (VLibras, gov.br) | botões com `data-libras` no `src/template.html`; só aparece em português e só carrega quando a pessoa clica |
+| Fundo de pixels da abertura e o convite | texto em `#peek`, no `src/template.html`; desenho na função `field`, em `src/main.js` |
 | Cores | topo de `src/style.css` |
 | Foto do "Sobre mim" | `src/assets/foto.webp`, ampliada de um original de 400 px. Para trocar, salve por cima (ou use `foto.jpg`) com pelo menos 1400 px |
 
@@ -51,6 +50,7 @@ Os scripts de `medicao/` precisam só do Playwright (`npm i -D playwright`). A v
 |---|---|
 | `node medicao/tempo.mjs referencia dist` | Primeira pintura, nome desenhado, bloqueio e peso em um celular simulado |
 | `node medicao/imagens.mjs referencia dist` | 16 capturas iguais pixel a pixel (4 páginas em 4 larguras) |
+| `node medicao/micro.mjs` | Cada micro-animação, com e sem movimento reduzido |
 | `node medicao/vida.mjs` | A página pode ser montada várias vezes sem duplicar botão nem áudio |
 
 Em 24 de dezembro de 2026, com o CSS dentro da página e o espectro calculado na geração, a primeira pintura foi de 1.644 para 936 ms.
