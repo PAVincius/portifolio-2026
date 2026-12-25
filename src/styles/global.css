@@ -226,10 +226,14 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 #steps .acts{margin-top:18px}
 
 /* a linha da empresa: o que fica dentro e o que sai */
-#where{margin-top:clamp(36px,4vw,60px)}
+/* os botões e a resposta lado a lado: é o que mais muda de uma posição para a outra */
+.place{display:grid;grid-template-columns:var(--fecha);gap:28px clamp(32px,5vw,88px);margin-top:clamp(36px,4vw,60px)}
+.leaves h3{font-size:17px;line-height:1.25}
+.leaves .sw{font-size:clamp(23px,2vw,28px);line-height:1.24;font-weight:500;letter-spacing:-.02em;color:var(--campo);margin-top:10px;text-wrap:balance}
+.same{grid-column:1/-1;font-size:18px;line-height:1.42;max-width:none}
 .sw{display:grid}
 .sw>*{grid-area:1/1}
-.peri{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:44px}
+.peri{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:32px}
 .peri ol{display:contents}
 .edge{position:absolute;inset:0;right:0;border:3px solid var(--campo);transition:right .5s cubic-bezier(.33,0,.2,1),border-width .2s;pointer-events:none}
 .peri[data-at=nuvem] .edge{right:calc(20% + 14px)}
@@ -244,11 +248,16 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .peri p{font-size:16px;line-height:1.42;margin-top:6px;text-wrap:pretty}
 .peri .tool{color:var(--soft);font-size:15px;margin-top:10px}
 .peri .mod{grid-row:1/3;grid-column:5}
+/* na troca, só o que mudou fica em azul; o resto recua */
+.peri :is(h3,p){transition:color .3s}
+.peri.troca :is(li,.deck):not(.mudou) :is(h3,p){color:#6b7180}
+.peri.troca li:not(.mudou)::before{background:#a9baff}
+.peri .novo{color:var(--campo)}
 .deck{padding:20px 22px 26px;margin-left:22px;padding-left:0;border-top:1.5px solid var(--ink);grid-column:span 2}
 .deck+.deck{margin-right:22px}
 .req{position:absolute;z-index:2;width:14px;height:14px;border-radius:3px;background:var(--noite);opacity:0}
 .tell{margin-top:clamp(32px,3.4vw,48px)}
-.tell dl{display:grid;grid-template-columns:4fr 5fr 4fr;gap:20px clamp(28px,3.6vw,60px)}
+.tell dl{display:grid;grid-template-columns:var(--fecha);gap:20px clamp(32px,5vw,88px)}
 .tell dt{margin-bottom:6px}
 .tell dd{font-size:18px;line-height:1.42;max-width:42ch}
 .peri[data-at=nuvem] .edge :not([data-v~=nuvem],p),.peri[data-at=casa] .edge :not([data-v~=casa],p),.peri[data-at=fora] .edge :not([data-v~=fora],p){display:none}
@@ -465,7 +474,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .peri li:nth-child(1)::after{top:46px}
   .peri[data-at=nuvem] .deck+.deck::after{background:repeating-linear-gradient(180deg,var(--campo) 0 9px,transparent 9px 15px)}
   .deck+.deck::after{bottom:-30px}
-  .tell dl{grid-template-columns:minmax(0,1fr)}
+  .tell dl,.place{grid-template-columns:minmax(0,1fr)}
   .stage .wrap{padding-block:14px 26px;gap:12px;justify-content:flex-start}
   .on .jump{display:none}
   .on .prog{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-top:-8px}
