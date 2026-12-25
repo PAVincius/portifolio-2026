@@ -7,7 +7,7 @@ export const rotas = { inicio: { pt: '/', en: '/en/' }, trilha: { pt: '/trilha/'
 /** Título e descrição para busca e para o cartão de compartilhamento */
 export const textos = {
   inicio: {
-    titulo: { pt: 'Vinícius Araújo | Engenheiro de IA sênior, LLM e RAG', en: 'Vinícius Araújo | Senior AI Engineer, LLM Agents and RAG' },
+    titulo: { pt: 'Engenheiro de IA sênior, agentes LLM e RAG | Vinícius Araújo', en: 'Senior AI Engineer, LLM Agents and RAG | Vinícius Araújo' },
     descricao: { pt: 'Vinícius Araújo, engenheiro de IA sênior em Goiânia. Agentes LLM, RAG, avaliação e MCP: o que o agente pode saber, fazer e como descobrir quando erra.', en: 'Vinícius Araújo, senior AI engineer in Brazil. LLM agents, RAG, evaluation and MCP: what agents can know, what they can do, and how to tell when they fail.' },
   },
   trilha: {
