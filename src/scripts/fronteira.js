@@ -1,10 +1,10 @@
-import { calm, cleanup, radios } from './base.js';
+import { OUTFAST, calm, cleanup, radios } from './base.js';
 
 /* ---------- a linha da empresa: onde a IA roda e o que sai ----------
-   Os textos das três posições estão no template (data-v). Aqui só se troca a posição e passa um pedido pelo caminho. */
+   Os textos das três posições estão no template (data-v). Aqui se troca a posição, se destaca o que mudou nela e passa um pedido pelo caminho. */
 export function where(pt) {
   const L = (a, b) => pt ? a : b;
-  const peri = document.getElementById('peri'), tell = document.getElementById('tell'), stops = [...peri.querySelectorAll('li')];
+  const peri = document.getElementById('peri'), tell = document.getElementById('tell'), leaves = document.getElementById('leaves'), shift = document.getElementById('shift'), stops = [...peri.querySelectorAll('li')];
   peri.querySelectorAll('.req').forEach(e => e.remove());
   const req = document.createElement('i');
   req.className = 'req'; req.setAttribute('aria-hidden', 'true'); peri.append(req);
@@ -17,7 +17,20 @@ export function where(pt) {
     req.animate([{ transform: at(stops[0]), opacity: 0 }, { transform: at(stops[0]), opacity: 1, offset: .08 }, { transform: at(stops[4]), opacity: 1, offset: .92 }, { transform: at(stops[4]), opacity: 0 }],
       { duration: wide ? 1500 : 1900, delay: 350, easing: 'cubic-bezier(.45,0,.3,1)' });
   };
-  const set = v => { peri.dataset.at = tell.dataset.at = v; };
+  const blocks = [...peri.querySelectorAll('li,.deck')], text = (group, v) => [...group.children].find(e => e.dataset.v.split(' ').includes(v));
+  let now = 'nuvem';
+  const set = v => {
+    const changed = blocks.filter(b => {
+      const groups = [...b.querySelectorAll('.sw')].filter(g => { const other = text(g, v) !== text(g, now); g.classList.toggle('novo', other); return other; });
+      b.classList.toggle('mudou', groups.length > 0);
+      return groups.length;
+    });
+    peri.classList.toggle('troca', changed.length > 0); // quem não mudou recua
+    if (!calm.matches) changed.forEach(b => b.animate([{ transform: 'scale(.4)' }, { transform: 'none' }], { duration: 260, easing: OUTFAST, pseudoElement: '::before' }));
+    const names = () => new Intl.ListFormat(pt ? 'pt' : 'en').format(changed.map(b => b.querySelector('h3').textContent)); // só na troca: montar isto na abertura trava o celular
+    shift.textContent = changed.length ? L(`Mudaram ${changed.length} de ${blocks.length} blocos: ${names()}.`, `${changed.length} of ${blocks.length} blocks changed: ${names()}.`) : '';
+    peri.dataset.at = tell.dataset.at = leaves.dataset.at = now = v;
+  };
   radios(document.getElementById('where'), 'place', [['nuvem', L('Na nuvem da empresa', 'In the company’s cloud')], ['casa', L('No data center', 'In the data centre')], ['fora', L('Sem internet', 'With no internet')]], 'nuvem', v => { set(v); send(); });
   set('nuvem');
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); send(); } }, { threshold: .5 });

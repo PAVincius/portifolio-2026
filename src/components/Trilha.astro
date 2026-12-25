@@ -1,5 +1,6 @@
 ---
 // A trilha é desenhada a partir de src/trilha.json
+import Icone from './Icone.astro';
 import { idioma } from '../lib/i18n';
 import { rotas, site } from '../lib/site';
 import { anos, fases } from '../lib/trilha';
@@ -30,7 +31,7 @@ const { t, lang } = idioma(Astro.currentLocale);
   <div class="wrap">
     <h2>{t('A próxima barra pode começar com você', 'The next bar could start with you')}</h2>
     <p class="acts">
-      <a class="btn solid" href={site.linkedin} target="_blank" rel="noopener">{t('Falar no LinkedIn', 'Message me on LinkedIn')}</a>
+      <a class="btn solid" href={site.linkedin} target="_blank" rel="noopener"><Icone nome="linkedin" />{t('Falar no LinkedIn', 'Message me on LinkedIn')}</a>
       <a class="btn" href={`${rotas.inicio[lang]}#trajetoria`}>{t('Voltar para a trajetória', 'Back to my career')}</a>
     </p>
   </div>

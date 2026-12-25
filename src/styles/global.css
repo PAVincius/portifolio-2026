@@ -26,7 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 /* Sobre campo azul ou escuro, tinta e papel trocam de lugar */
 .top,.hero,.serve,.talk,footer{--ink:#fff;--paper:var(--campo);background:var(--campo);color:var(--ink)}
-.act,.path,.photo{--ink:#fff;--paper:var(--noite);background:var(--noite);color:var(--ink)}
+.act,.path{--ink:#fff;--paper:var(--noite);background:var(--noite);color:var(--ink)}
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--sans);overflow-x:clip}
 ::selection{background:var(--erro);color:var(--noite)}
@@ -45,6 +45,8 @@ h3,dt{font-weight:600;font-size:19px;letter-spacing:-.015em;line-height:1.25}
 .skip:focus{left:0}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 26px;border:1.5px solid var(--ink);border-radius:26px;background:transparent;color:var(--ink);font:600 16px/1.2 var(--sans);text-decoration:none;cursor:pointer;transition:background .15s,color .15s,transform .16s}
+.btn svg{flex:none;width:20px;height:20px;margin-right:10px;fill:currentColor}
+.btn .fio{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .btn:hover{background:var(--ink);color:var(--paper)}
 .btn.solid{background:var(--ink);color:var(--paper)}
 .btn.solid:hover{background:var(--paper);color:var(--ink)}
@@ -59,7 +61,6 @@ main a:not(.btn,.dock a,.peek),footer a{transition:text-decoration-thickness .12
 }
 .dock a:active{background:var(--noite);color:#fff}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
-.sq{width:11px;height:11px;border-radius:2.5px;margin-right:9px;background:currentColor}
 
 /* topo */
 .top{position:sticky;top:0;z-index:5;border-bottom:1.5px solid var(--ink)}
@@ -95,13 +96,14 @@ main a:not(.btn,.dock a,.peek),footer a{transition:text-decoration-thickness .12
 .mark{padding-top:var(--alto);padding-bottom:44px}
 #mark{height:var(--mh);width:calc(var(--mh)*41/19);display:block;margin-top:calc(var(--mh)*-2/19);touch-action:pan-y;cursor:crosshair} /* os acentos sobem para a margem: quem alinha é a letra */
 /* cargo pequeno no canto, na linha das letras de VINÍCIUS e na margem do menu */
-.role{grid-area:1/2;justify-self:end;text-align:right;font-size:15px;line-height:1.45}
-.role strong{font-size:16px;font-weight:600}
-@supports(text-box:trim-both cap alphabetic){.role{text-box:trim-start cap alphabetic}}
+.mark .role{grid-area:1/2;justify-self:end;text-align:right;font-size:15px;line-height:1.45}
+.mark .role strong{font-size:16px;font-weight:600}
+@supports(text-box:trim-both cap alphabetic){.mark .role{text-box:trim-start cap alphabetic}}
 /* convite escondido nos quadradinhos do fundo: um bloco de 5 pixels do nome, no eixo da pergunta e dos botões. Sem JS, é só o texto */
 #mark{grid-area:1/1}
-.hero>.wrap,.hero>.dock{z-index:1}
-.hero>.wrap{position:relative}
+.talk,.open{position:relative}
+.hero>.wrap,.hero>.dock,.talk>.wrap,.open>.wrap{z-index:1}
+.hero>.wrap,.talk>.wrap,.open>.wrap{position:relative}
 .field{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .peek{--px:calc(var(--mh)/19);grid-area:1/2;align-self:end;justify-self:start;display:flex;align-items:center;margin-bottom:var(--px);width:304px;width:round(up,290px,var(--px));height:calc(var(--px)*5);padding-inline:var(--px);text-decoration:none;font-size:18px;line-height:1.35}
 .peek b{display:block;font-weight:600}
@@ -225,10 +227,14 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 #steps .acts{margin-top:18px}
 
 /* a linha da empresa: o que fica dentro e o que sai */
-#where{margin-top:clamp(36px,4vw,60px)}
+/* os botões e a resposta lado a lado: é o que mais muda de uma posição para a outra */
+.place{display:grid;grid-template-columns:var(--fecha);gap:28px clamp(32px,5vw,88px);margin-top:clamp(36px,4vw,60px)}
+.leaves h3{font-size:17px;line-height:1.25}
+.leaves .sw{font-size:clamp(23px,2vw,28px);line-height:1.24;font-weight:500;letter-spacing:-.02em;color:var(--campo);margin-top:10px;text-wrap:balance}
+.same{grid-column:1/-1;font-size:18px;line-height:1.42;max-width:none}
 .sw{display:grid}
 .sw>*{grid-area:1/1}
-.peri{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:44px}
+.peri{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:32px}
 .peri ol{display:contents}
 .edge{position:absolute;inset:0;right:0;border:3px solid var(--campo);transition:right .5s cubic-bezier(.33,0,.2,1),border-width .2s;pointer-events:none}
 .peri[data-at=nuvem] .edge{right:calc(20% + 14px)}
@@ -243,11 +249,16 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .peri p{font-size:16px;line-height:1.42;margin-top:6px;text-wrap:pretty}
 .peri .tool{color:var(--soft);font-size:15px;margin-top:10px}
 .peri .mod{grid-row:1/3;grid-column:5}
+/* na troca, só o que mudou fica em azul; o resto recua */
+.peri :is(h3,p){transition:color .3s}
+.peri.troca :is(li,.deck):not(.mudou) :is(h3,p){color:#6b7180}
+.peri.troca li:not(.mudou)::before{background:#a9baff}
+.peri .novo{color:var(--campo)}
 .deck{padding:20px 22px 26px;margin-left:22px;padding-left:0;border-top:1.5px solid var(--ink);grid-column:span 2}
 .deck+.deck{margin-right:22px}
 .req{position:absolute;z-index:2;width:14px;height:14px;border-radius:3px;background:var(--noite);opacity:0}
 .tell{margin-top:clamp(32px,3.4vw,48px)}
-.tell dl{display:grid;grid-template-columns:4fr 5fr 4fr;gap:20px clamp(28px,3.6vw,60px)}
+.tell dl{display:grid;grid-template-columns:var(--fecha);gap:20px clamp(32px,5vw,88px)}
 .tell dt{margin-bottom:6px}
 .tell dd{font-size:18px;line-height:1.42;max-width:42ch}
 .peri[data-at=nuvem] .edge :not([data-v~=nuvem],p),.peri[data-at=casa] .edge :not([data-v~=casa],p),.peri[data-at=fora] .edge :not([data-v~=fora],p){display:none}
@@ -393,7 +404,8 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 /* sobre */
 .about{display:grid;grid-template-columns:var(--abre)}
 .photo{position:relative;min-height:520px;overflow:hidden}
-.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%} /* a foto tem fundo branco, como a página: sem moldura */
+@media(min-width:641px) and (max-width:1080px){.photo img{top:auto;height:auto;max-height:100%;aspect-ratio:1/2}} /* coluna estreita: a foto encosta embaixo e não corta o rosto */
 .photo svg{position:absolute;inset:0;width:100%;height:100%}
 .photo p{position:absolute;left:20px;bottom:20px;background:var(--ink);color:var(--paper);padding:8px 14px;font-size:15px;font-weight:500}
 .bio{padding:clamp(48px,6vw,104px) max(var(--gut),calc((100vw - 1360px)/2 + var(--gut))) clamp(48px,6vw,104px) clamp(24px,5vw,88px)}
@@ -408,7 +420,6 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .talk .lede{font-size:clamp(19px,1.7vw,23px);line-height:1.4;max-width:38ch;margin-bottom:30px}
 .mail a{margin-right:28px;display:inline-flex;align-items:center;min-height:44px}
 .mail{margin-top:22px;font-size:clamp(20px,2vw,28px);font-weight:500;letter-spacing:-.02em;overflow-wrap:anywhere}
-#copied{font-size:16px;font-weight:400;letter-spacing:0;margin-left:8px}
 footer{border-top:1.5px solid var(--ink)}
 footer .wrap{display:flex;align-items:center;gap:8px 32px;flex-wrap:wrap;min-height:72px;font-size:16px;padding-right:calc(var(--gut) + 52px)}
 footer a{display:inline-flex;align-items:center;min-height:44px}
@@ -445,8 +456,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .pitch>div:last-child{padding-bottom:0}
   .dock{position:relative;left:auto;height:auto;min-height:var(--dock);grid-template-columns:1fr 1fr}.dock a{font-size:16px;line-height:1.2;padding-inline:8px;gap:6px;white-space:normal;text-align:center}.dock svg{flex:none}
   .mark,.pitch{display:contents}
-  #mark{order:0}.pitch .say{order:1}.hero h1{font-size:clamp(28px,calc((100vw - 32px)/11.4),44px)}.pitch>div{order:2}.role{order:3}.peek{order:4}
-  .role{justify-self:start;text-align:left;font-size:16px}.role strong{font-size:18px}
+  #mark{order:0}.pitch .say{order:1}.hero h1{font-size:clamp(28px,calc((100vw - 32px)/11.4),44px)}.pitch>div{order:2}.mark .role{order:3}.peek{order:4}
+  .mark .role{justify-self:start;text-align:left;font-size:16px}.mark .role strong{font-size:18px}
   .peek{height:calc(var(--px)*7);width:round(up,264px,var(--px));margin:0;font-size:16px;line-height:1.3}
   .pitch .calma{margin-top:2px}
   .links{display:none}.menu{display:block}.top nav{gap:16px}
@@ -463,7 +474,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .peri li:nth-child(1)::after{top:46px}
   .peri[data-at=nuvem] .deck+.deck::after{background:repeating-linear-gradient(180deg,var(--campo) 0 9px,transparent 9px 15px)}
   .deck+.deck::after{bottom:-30px}
-  .tell dl{grid-template-columns:minmax(0,1fr)}
+  .tell dl,.place{grid-template-columns:minmax(0,1fr)}
   .stage .wrap{padding-block:14px 26px;gap:12px;justify-content:flex-start}
   .on .jump{display:none}
   .on .prog{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;margin-top:-8px}
