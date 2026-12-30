@@ -11,6 +11,8 @@ const falhas = [
   { tipo: 'talvez', n: 18, nome: t('enviadas para uma pessoa', 'sent to a person') },
   { tipo: 'nao', n: 6, nome: t('passaram sem ninguém ver', 'missed') },
 ];
+// A página em inglês abre direto o README em inglês de cada projeto.
+const leitura = t('', '/blob/main/README.en.md');
 ---
 <section class="own" id="projetos">
   <div class="wrap">
@@ -24,7 +26,7 @@ const falhas = [
           <h3>Radar de Editais</h3>
           <p>{t('Lê editais de pregão eletrônico e recomenda participar ou não. Cada resposta traz a citação e a página de onde saiu. Sem prova no texto, não há resposta.', 'Reads Brazilian public tenders and recommends whether to bid. Every answer comes with the quote and the page it came from. No proof in the text, no answer.')}</p>
           <p>{t('O ganho veio de olhar os erros, não de um modelo maior.', 'The gain came from looking at the errors, not from a bigger model.')}</p>
-          <p><a href={`${site.codigo}/radar-editais`} target="_blank" rel="noopener">{t('Ver o código do Radar de Editais', 'See the Radar de Editais code')}</a></p>
+          <p><a href={`${site.codigo}/radar-editais${leitura}`} target="_blank" rel="noopener">{t('Ver o código do Radar de Editais', 'See the Radar de Editais code')}</a></p>
         </div>
         <figure>
           <figcaption>{t('Vezes em que o trecho certo está entre os 5 primeiros', 'How often the right passage is in the top 5')}</figcaption>
@@ -42,7 +44,7 @@ const falhas = [
           <h3>Auditor de Atendimento</h3>
           <p>{t('Ouve a ligação do call center e preenche um checklist de 8 itens, cada um com a fala que o prova. Uma regra e um LLM julgam em separado. Onde discordam, uma pessoa decide.', 'Listens to a call center recording and fills in an 8 item checklist, each item with the line that proves it. A rule and an LLM judge separately. Where they disagree, a person decides.')}</p>
           <p>{t('Roda em CPU, com modelos abertos. A gravação não sai da máquina.', 'It runs on CPU with open models. The recording never leaves the machine.')}</p>
-          <p><a href={`${site.codigo}/auditor-atendimento`} target="_blank" rel="noopener">{t('Ver o código do Auditor de Atendimento', 'See the Auditor de Atendimento code')}</a></p>
+          <p><a href={`${site.codigo}/auditor-atendimento${leitura}`} target="_blank" rel="noopener">{t('Ver o código do Auditor de Atendimento', 'See the Auditor de Atendimento code')}</a></p>
         </div>
         <figure>
           <figcaption>{t('O que aconteceu com 96 falhas de atendimento', 'What happened to 96 service failures')}</figcaption>
@@ -57,7 +59,7 @@ const falhas = [
         <div>
           <h3>Portão de Qualidade</h3>
           <p>{t('Barra a mudança que piora um sistema de IA. Compara a versão atual e a nova caso a caso, e só bloqueia quando a piora passa da margem e não parece acaso.', 'Stops the change that makes an AI system worse. It compares the current and new versions case by case, and only blocks when the drop is past the margin and doesn’t look like chance.')}</p>
-          <p><a href={`${site.codigo}/portao-qualidade`} target="_blank" rel="noopener">{t('Ver o código do Portão de Qualidade', 'See the Portão de Qualidade code')}</a></p>
+          <p><a href={`${site.codigo}/portao-qualidade${leitura}`} target="_blank" rel="noopener">{t('Ver o código do Portão de Qualidade', 'See the Portão de Qualidade code')}</a></p>
         </div>
         <figure>
           <figcaption>{t('Mudanças inofensivas bloqueadas por engano', 'Harmless changes blocked by mistake')}</figcaption>
