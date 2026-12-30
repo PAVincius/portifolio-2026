@@ -8,6 +8,8 @@ export function entrances() {
     ...[...document.querySelectorAll('.track')].map(e => [e, e.querySelectorAll('b'), .6, (x, i) => grow(x, i * 120)]),
     ...[...document.querySelectorAll('.bars li')].map(e => [e, e.querySelectorAll('div>*'), .8, (x, i) => grow(x, i * 120)]),
     ...[...document.querySelectorAll('.rules,.eval .copy dl')].map(e => [e, e.children, .12, (x, i) => move(x, [{ backgroundSize: '0 1.5px' }, { backgroundSize: '100% 1.5px' }], { duration: 480, delay: i * 50, easing: TRAVEL })]),
+    ...[...document.querySelectorAll('.feitos article')].map(e => [e, [e], .1, x => move(x, [{ backgroundSize: '0 1.5px' }, { backgroundSize: '100% 1.5px' }], { duration: 480, easing: TRAVEL })]),
+    ...[...document.querySelectorAll('.feitos figure')].map(e => [e, e.querySelectorAll('.cem b,.falhas'), .4, (x, i) => move(x, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], { duration: 600, delay: i * 90, easing: x.matches('.falhas') ? 'steps(24)' : 'steps(50)' })]),
     ...[...document.querySelectorAll('#saber h2,#fazer h2,#avaliar h2')].map(e => [e, [e], .4, x => weight(x)]),
     ...[...document.querySelectorAll('.talk h2')].map(e => [e, e.querySelectorAll('.peso'), .4, (x, i) => weight(x, i * 120)]),
   ];

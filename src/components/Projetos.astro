@@ -1,29 +1,89 @@
 ---
 import { Image } from 'astro:assets';
 import painel from '../assets/hic-os.png';
+import Medida from './Medida.astro';
 import { idioma } from '../lib/i18n';
 import { site } from '../lib/site';
 const { t } = idioma(Astro.currentLocale);
+// Os números saem dos arquivos de resultado de cada repositório. Mudou lá, mude aqui.
+const falhas = [
+  { tipo: 'sim', n: 72, nome: t('apontadas pelo sistema', 'flagged by the system') },
+  { tipo: 'talvez', n: 18, nome: t('enviadas para uma pessoa', 'sent to a person') },
+  { tipo: 'nao', n: 6, nome: t('passaram sem ninguém ver', 'missed') },
+];
 ---
 <section class="own" id="projetos">
   <div class="wrap">
     <div class="head">
       <h2>{t('O que construo por conta própria', 'What I build on my own')}</h2>
-      <p>{t('Dois projetos em que eu decido tudo, do problema ao código.', 'Two projects where every decision is mine, from the problem to the code.')}</p>
+      <p>{t('Cinco projetos em que eu decido tudo, do problema ao código. Os três primeiros têm código público e resultado medido.', 'Five projects where every decision is mine, from the problem to the code. The first three have public code and measured results.')}</p>
     </div>
-    <figure class="win">
-      <Image src={painel} widths={[720, 1280]} sizes="(max-width: 1364px) 92vw, 1250px" quality={90} alt={t('Painel do HIC OS com minutos ativos, tarefa atual e uma linha do dia minuto a minuto', 'HIC OS dashboard showing active minutes, the current task and a minute by minute timeline of the day')} />
-    </figure>
+    <div class="feitos">
+      <article>
+        <div>
+          <h3>Radar de Editais</h3>
+          <p>{t('Lê editais de pregão eletrônico e recomenda participar ou não. Cada resposta traz a citação e a página de onde saiu. Sem prova no texto, não há resposta.', 'Reads Brazilian public tenders and recommends whether to bid. Every answer comes with the quote and the page it came from. No proof in the text, no answer.')}</p>
+          <p>{t('O ganho veio de olhar os erros, não de um modelo maior.', 'The gain came from looking at the errors, not from a bigger model.')}</p>
+          <p><a href={`${site.codigo}/radar-editais`} target="_blank" rel="noopener">{t('Ver o código do Radar de Editais', 'See the Radar de Editais code')}</a></p>
+        </div>
+        <figure>
+          <figcaption>{t('Vezes em que o trecho certo está entre os 5 primeiros', 'How often the right passage is in the top 5')}</figcaption>
+          <dl>
+            <Medida nome={t('Busca por palavras (BM25)', 'Keyword search (BM25)')} valor={43.6} />
+            <Medida nome={t('Híbrida: palavras e significado', 'Hybrid: keywords and meaning')} valor={51.3} />
+            <Medida nome={t('Palavras e a capa do edital', 'Keywords plus the cover pages')} valor={80.6} />
+            <Medida nome={t('Palavras, capa e formato da resposta', 'Keywords, cover pages and answer format')} valor={93.1} meu />
+          </dl>
+          <p class="fine">{t('686 perguntas sobre 134 editais, em conjunto de teste separado.', '686 questions about 134 tenders, on a held-out test set.')}</p>
+        </figure>
+      </article>
+      <article>
+        <div>
+          <h3>Auditor de Atendimento</h3>
+          <p>{t('Ouve a ligação do call center e preenche um checklist de 8 itens, cada um com a fala que o prova. Uma regra e um LLM julgam em separado. Onde discordam, uma pessoa decide.', 'Listens to a call center recording and fills in an 8 item checklist, each item with the line that proves it. A rule and an LLM judge separately. Where they disagree, a person decides.')}</p>
+          <p>{t('Roda em CPU, com modelos abertos. A gravação não sai da máquina.', 'It runs on CPU with open models. The recording never leaves the machine.')}</p>
+          <p><a href={`${site.codigo}/auditor-atendimento`} target="_blank" rel="noopener">{t('Ver o código do Auditor de Atendimento', 'See the Auditor de Atendimento code')}</a></p>
+        </div>
+        <figure>
+          <figcaption>{t('O que aconteceu com 96 falhas de atendimento', 'What happened to 96 service failures')}</figcaption>
+          <div class="falhas" aria-hidden="true">{falhas.flatMap(f => Array.from({ length: f.n }, () => <i class={f.tipo} />))}</div>
+          <dl class="legenda">
+            {falhas.map(f => <div><dt><i class={f.tipo} aria-hidden="true" />{f.nome}</dt><dd>{f.n}</dd></div>)}
+          </dl>
+          <p class="fine">{t('56 ligações encenadas em inglês, com som de telefone simulado e gabarito feito por IA. Houve 22 alarmes falsos.', '56 staged calls in English, with simulated phone audio and AI-made reference labels. There were 22 false alarms.')}</p>
+        </figure>
+      </article>
+      <article>
+        <div>
+          <h3>Portão de Qualidade</h3>
+          <p>{t('Barra a mudança que piora um sistema de IA. Compara a versão atual e a nova caso a caso, e só bloqueia quando a piora passa da margem e não parece acaso.', 'Stops the change that makes an AI system worse. It compares the current and new versions case by case, and only blocks when the drop is past the margin and doesn’t look like chance.')}</p>
+          <p><a href={`${site.codigo}/portao-qualidade`} target="_blank" rel="noopener">{t('Ver o código do Portão de Qualidade', 'See the Portão de Qualidade code')}</a></p>
+        </div>
+        <figure>
+          <figcaption>{t('Mudanças inofensivas bloqueadas por engano', 'Harmless changes blocked by mistake')}</figcaption>
+          <dl>
+            <Medida nome={t('Regra comum: qualquer queda bloqueia', 'Common rule: any drop blocks')} valor={36.4} casas={1} />
+            <Medida nome="Portão de Qualidade" valor={1.2} casas={1} meu />
+          </dl>
+          <p class="fine">{t('O preço: ele pega 84% das quedas de 2 a 5 pontos, contra 99% da regra comum. Medido com versões pioradas de propósito, em 60 grupos de casos.', 'The trade-off: it catches 84% of drops of 2 to 5 points, against 99% for the common rule. Measured with versions made worse on purpose, over 60 groups of cases.')}</p>
+        </figure>
+      </article>
+    </div>
     <div class="two">
-      <article>
-        <h3>HIC OS</h3>
-        <p>{t('Painel de foco para macOS, de código aberto, em TypeScript e Python. Mede o que você fez, não quanto tempo a tela ficou ligada. Na imagem, o modo demo com dados fictícios.', 'An open source focus dashboard for macOS, in TypeScript and Python. It measures what you did, not how long the screen was on. The image shows demo mode with fictional data.')}</p>
-        <p><a href={`${site.github}/hic-os`} target="_blank" rel="noopener">{t('Ver o código do HIC OS', 'See the HIC OS code')}</a></p>
-      </article>
-      <article>
-        <h3>Iris</h3>
-        <p>{t('Assistente RAG sobre a lei brasileira do contrato de seguro (Lei 15.040/2024). Roda com modelos locais. Código privado.', 'A RAG assistant for Brazil’s insurance contract law (Lei 15.040/2024). It runs on local models. Private code.')}</p>
-      </article>
+      <figure class="win">
+        <Image src={painel} widths={[480, 720, 1280]} sizes="(max-width: 1080px) 92vw, 730px" quality={90} alt={t('Painel do HIC OS com minutos ativos, tarefa atual e uma linha do dia minuto a minuto', 'HIC OS dashboard showing active minutes, the current task and a minute by minute timeline of the day')} />
+      </figure>
+      <div>
+        <article>
+          <h3>HIC OS</h3>
+          <p>{t('Painel de foco para macOS, de código aberto, em TypeScript e Python. Mede o que você fez, não quanto tempo a tela ficou ligada. Na imagem, o modo demo com dados fictícios.', 'An open source focus dashboard for macOS, in TypeScript and Python. It measures what you did, not how long the screen was on. The image shows demo mode with fictional data.')}</p>
+          <p><a href={`${site.github}/hic-os`} target="_blank" rel="noopener">{t('Ver o código do HIC OS', 'See the HIC OS code')}</a></p>
+        </article>
+        <article>
+          <h3>Iris</h3>
+          <p>{t('Assistente RAG sobre a lei brasileira do contrato de seguro (Lei 15.040/2024). Roda com modelos locais. Código privado.', 'A RAG assistant for Brazil’s insurance contract law (Lei 15.040/2024). It runs on local models. Private code.')}</p>
+        </article>
+      </div>
     </div>
   </div>
 </section>

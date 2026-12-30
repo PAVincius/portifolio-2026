@@ -39,6 +39,7 @@ npm run dev
 | Dados da demo de avaliação | `src/scripts/avaliacao.js` |
 | Player da seção de voz: legendas e tempos | `CALLS` em `src/scripts/ligacao.js` |
 | Player da seção de voz: áudio | `src/assets/voz/<idioma>.mp3` é o que toca; `<idioma>.json` é o desenho do espectro |
+| Projetos: textos e números medidos | `src/components/Projetos.astro`; os números saem dos resultados em cada repositório |
 | Para onde vai o botão "Agendar uma demo" | `src/components/Contato.astro`; o e-mail sai de `src/site.json` |
 | Fundo de pixels da abertura e o convite | texto em `#peek`, no `src/components/Abertura.astro`; desenho em `src/scripts/fundo.js` |
 | Cores | topo de `src/styles/global.css` |

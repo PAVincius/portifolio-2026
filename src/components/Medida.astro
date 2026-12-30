@@ -1,0 +1,9 @@
+---
+// Uma porcentagem em 100 quadradinhos, 50 colunas de 2: cada quadradinho vale 1%
+import { idioma } from '../lib/i18n';
+interface Props { nome: string; valor: number; casas?: number; meu?: boolean }
+const { nome, valor, casas = 0, meu } = Astro.props;
+const { lang } = idioma(Astro.currentLocale), n = Math.round(valor);
+const texto = valor.toLocaleString(lang === 'pt' ? 'pt-BR' : 'en', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + '%';
+---
+<div class:list={{ meu }}><dt>{nome}</dt><dd>{texto}</dd><dd class="cem" aria-hidden="true"><b style={`--c:${n >> 1};--m:${n % 2}`}></b></dd></div>
