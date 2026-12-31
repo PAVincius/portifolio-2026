@@ -12,7 +12,8 @@ function init() {
   destroy();
   const pt = document.documentElement.lang.startsWith('pt');
   const home = document.getElementById('mark');
-  if (home) { wordmark(home); headline(pt); signature(pt); where(pt); call(pt); evaluate(pt); whereami(); }
+  if (home) { wordmark(home); headline(pt); where(pt); call(pt); evaluate(pt); whereami(); }
+  if (document.getElementById('paiv')) signature(pt);
   // o que não aparece na primeira pintura espera o navegador ficar livre
   const late = setTimeout(() => {
     if (home) field(document.getElementById('inicio'), [home, ...document.querySelectorAll('.hero :is(h1,.role,.pitch>div:last-child p,.dock)')], document.getElementById('peek'));

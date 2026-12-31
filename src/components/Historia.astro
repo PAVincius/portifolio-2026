@@ -1,0 +1,18 @@
+---
+// Página própria da história do piloto: a animação inteira e, no fim, o caminho de volta
+import Paiv from './Paiv.astro';
+import Icone from './Icone.astro';
+import { idioma } from '../lib/i18n';
+import { rotas, site } from '../lib/site';
+const { t, lang } = idioma(Astro.currentLocale);
+---
+<Paiv />
+<section class="talk" id="depois">
+  <div class="wrap">
+    <h2>{t('Como eu meço isso na prática', 'How I measure this in practice')}</h2>
+    <p class="acts">
+      <a class="btn solid" href={`${rotas.inicio[lang]}#projetos`}>{t('Ver os resultados medidos', 'See measured results')}</a>
+      <a class="btn" href={site.linkedin} target="_blank" rel="noopener"><Icone nome="linkedin" />{t('Falar no LinkedIn', 'Message me on LinkedIn')}</a>
+    </p>
+  </div>
+</section>
