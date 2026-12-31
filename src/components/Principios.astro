@@ -1,6 +1,7 @@
 ---
 import { idioma } from '../lib/i18n';
-const { t } = idioma(Astro.currentLocale);
+import { rotas } from '../lib/site';
+const { t, lang } = idioma(Astro.currentLocale);
 ---
 <section class="stack" id="stack">
   <div class="wrap">
@@ -18,5 +19,6 @@ const { t } = idioma(Astro.currentLocale);
       <div><dt>{t('Infraestrutura', 'Infrastructure')}</dt><dd>Google Cloud, AWS, Cloudflare, Kubernetes, Docker, Terraform, Keycloak, CI/CD</dd></div>
       <div><dt>{t('Front-end', 'Front end')}</dt><dd>TypeScript, React, Next.js, Framer Motion, Turborepo, Figma</dd></div>
     </dl>
+    <p class="more"><a class="btn" href={rotas.historia[lang]} data-page="historia">{t('Ver por que pilotos param no caminho', 'See why pilots stall before production')}</a></p>
   </div>
 </section>

@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box;min-width:0}
 /* Sobre campo azul ou escuro, tinta e papel trocam de lugar */
-.top,.hero,.serve,.talk,footer{--ink:#fff;--paper:var(--campo);background:var(--campo);color:var(--ink)}
+.top,.hero,.talk,footer{--ink:#fff;--paper:var(--campo);background:var(--campo);color:var(--ink)}
 .act,.path{--ink:#fff;--paper:var(--noite);background:var(--noite);color:var(--ink)}
 html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--sans);overflow-x:clip}
@@ -129,7 +129,7 @@ main a:not(.btn,.dock a,.peek),footer a{transition:text-decoration-thickness .12
 .regen{position:absolute;padding:0;border:0;background:none;cursor:pointer}
 .regen:hover{box-shadow:0 3px 0 var(--ink)}
 .pitch{padding-bottom:48px}
-.pitch>div:last-child p{font-size:clamp(20px,1.9vw,27px);line-height:1.3;letter-spacing:-.015em;max-width:26ch;text-wrap:balance}
+.pitch>div:last-child p{font-size:clamp(18px,1.55vw,23px);line-height:1.32;letter-spacing:-.012em;max-width:36ch;text-wrap:balance}
 .pitch .calma{font-weight:600;animation:calma .6s 1.5s cubic-bezier(.33,0,.2,1) both}
 @keyframes calma{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @supports(text-box:trim-both cap alphabetic){.hero h1,.pitch>div:last-child p:first-child{text-box:trim-start cap alphabetic}}
@@ -208,16 +208,16 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .on #steps>li.cur{opacity:1;pointer-events:auto;transition:opacity .35s .2s}
 #steps>li{display:grid;grid-template-columns:3fr 6fr 4fr;gap:14px clamp(28px,3.6vw,60px);align-items:start}
 #steps .wide{grid-template-columns:var(--fecha);align-items:end}
-#steps h3,#steps h4{font-size:clamp(24px,2.1vw,30px);font-weight:600;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
-#steps h2,#steps .wide h3{font-size:clamp(30px,3.3vw,46px);letter-spacing:-.035em;line-height:1.06;max-width:27ch}
+#steps h2,#steps h3{font-size:clamp(24px,2.1vw,30px);font-weight:600;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+#steps h1,#steps .wide h2{font-size:clamp(30px,3.3vw,46px);letter-spacing:-.035em;line-height:1.06;max-width:27ch}
 #steps p{font-size:clamp(17px,1.3vw,19px);line-height:1.42;max-width:44ch;text-wrap:pretty}
 #steps .ph>*{margin:0}
 #steps .ph p{margin-top:10px}
-#steps .ph:first-child h3{font-size:22px}
+#steps .ph:first-child h2{font-size:22px}
 #steps .ph:first-child p{font-size:16px;color:#c3c5cc}
-#steps .ph:nth-child(2) h4{font-size:clamp(30px,3.1vw,44px);letter-spacing:-.035em;line-height:1.06}
+#steps .ph:nth-child(2) h3{font-size:clamp(30px,3.1vw,44px);letter-spacing:-.035em;line-height:1.06}
 #steps .ph:nth-child(2) p{font-size:clamp(17px,1.35vw,19px)}
-#steps .ph:nth-child(3) h4{font-size:24px}
+#steps .ph:nth-child(3) h3{font-size:24px}
 #steps .ph:nth-child(3) p{font-size:17px}
 #steps .q,.prog{display:none}
 #steps .ph::before{content:"";display:block;width:16px;height:16px;border-radius:4px;background:var(--s);margin-bottom:12px}
@@ -300,8 +300,6 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .player .pick:has(label:nth-child(2) :checked){--k:1}.player .pick:has(label:nth-child(3) :checked){--k:2}
 .player .pick label{transition:color .12s .08s,background 0s}
 .player .pick label:has(:checked){transition:color .12s .08s,background 0s .28s}
-.demo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;margin-top:clamp(40px,4.4vw,64px)}
-.demo p{font-size:clamp(26px,3vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.08;max-width:24ch;text-wrap:balance}
 
 /* avaliação */
 @media(min-width:1081px){#judge{position:sticky;top:92px}} /* acompanha a leitura da coluna ao lado */
@@ -321,20 +319,6 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .verdict dl div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px}
 .verdict dt{font-size:15px;letter-spacing:0;line-height:1.4}
 
-/* serviços */
-.serve{padding-block:clamp(72px,8vw,128px)}
-.serve .head{grid-template-columns:var(--fecha);align-items:end}
-.serve .acts{margin-top:32px}
-.serve .acts,.serve .acts a{font-size:16px}
-.how{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:clamp(40px,5vw,72px);text-align:left;color:var(--noite);background:#fff}
-.how thead th{padding:18px clamp(18px,2.2vw,32px);font-size:16px;font-weight:600}
-.how th:first-child{width:24%}
-.how tbody th{font-size:clamp(26px,2.6vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1.05;vertical-align:top;padding:26px clamp(18px,2.2vw,32px)}
-.how tbody th span{display:block;margin-top:8px;font-size:16px;font-weight:400;letter-spacing:0;line-height:1.3;color:var(--soft)}
-.how td{padding:26px clamp(18px,2.2vw,32px);vertical-align:top;font-size:18px;line-height:1.42}
-.how tbody tr>*{border-top:1.5px solid var(--noite)}
-.how tr>:last-child{background:var(--noite);color:#fff}
-.how tbody tr>:last-child{border-top-color:#3d4354;font-weight:500}
 
 /* trajetória */
 .path{padding-block:clamp(72px,9vw,136px)}
@@ -357,7 +341,7 @@ fieldset legend{float:left;width:100%;font-weight:600;font-size:15px;padding:0;m
 .track .now{background:var(--claro)}
 .track .edu{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink)}
 
-.path .more{margin-top:44px}
+.more{margin-top:44px}
 
 /* página da trilha */
 .open{--ink:#fff;--paper:var(--campo);background:var(--campo);color:var(--ink);padding-block:clamp(56px,8vw,120px) clamp(48px,6vw,88px)}
@@ -466,7 +450,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .path li{padding-top:14px;align-items:start}
   .track::before{inset:-14px 0 0}
 }
-@media(min-width:901px) and (max-height:760px){#steps h2,#steps .wide h3{font-size:36px}#steps .ph:nth-child(2) h4{font-size:32px}#steps .ph:nth-child(3) h4{font-size:22px}#steps .ph p{font-size:16px;line-height:1.36;margin-top:6px}#steps .ph::before{margin-bottom:8px}}
+@media(min-width:901px) and (max-height:760px){.pitch>div:last-child p{font-size:17px}#steps h1,#steps .wide h2{font-size:36px}#steps .ph:nth-child(2) h3{font-size:32px}#steps .ph:nth-child(3) h3{font-size:22px}#steps .ph p{font-size:16px;line-height:1.36;margin-top:6px}#steps .ph::before{margin-bottom:8px}}
 @media(max-width:900px){
   .open .head,.trail ol>li{grid-template-columns:minmax(0,1fr)}
   .axis{grid-template-columns:minmax(0,1fr)}.axis>span{display:none}
@@ -510,22 +494,16 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   #steps>li,#steps .wide{grid-template-columns:minmax(0,1fr);align-content:start;align-items:start}
   .on #steps .ph{grid-area:1/1}
   .on #steps .ph.seen:not(.now){opacity:0;transition:opacity .15s}
-  #steps h2,#steps .wide h3,#steps .ph:first-child h3{font-size:clamp(25px,4.6vw,36px)}
-  #steps .ph:nth-child(2) h4{font-size:clamp(26px,5vw,38px)}
-  #steps .ph:nth-child(3) h4{font-size:clamp(21px,3.6vw,28px)}
+  #steps h1,#steps .wide h2,#steps .ph:first-child h2{font-size:clamp(25px,4.6vw,36px)}
+  #steps .ph:nth-child(2) h3{font-size:clamp(26px,5vw,38px)}
+  #steps .ph:nth-child(3) h3{font-size:clamp(21px,3.6vw,28px)}
   #steps .ph p,#steps .ph:first-child p{font-size:17px;color:inherit}
   /* a pergunta continua à vista, menor, acima da solução */
   #steps .ph:nth-child(3)::before{display:none}
   #steps .ph .q{display:block;margin:0 0 12px;padding-bottom:12px;border-bottom:1.5px solid #3d3f48;font-size:16px;font-weight:600;line-height:1.3}
-  #steps .q::before,#steps .ph:nth-child(3) h4::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:var(--bad)}
-  #steps .ph:nth-child(3) h4::before{background:var(--s)}
-  .rules,.two,.feitos article,.pitch,.head,.serve .head{grid-template-columns:minmax(0,1fr)}
-  .how,.how tbody,.how tr,.how tbody th,.how tbody th:first-child,.how td{display:block;width:auto}
-  .how thead{display:none}
-  .how tbody tr>:not(th){border-top:0}
-  .how tbody th{padding-bottom:10px}.how td{padding-block:10px 20px}
-  .how td::before{content:attr(data-l);display:block;font-weight:600;font-size:16px;margin-bottom:4px}
-  .how tr>:last-child{padding-block:18px 22px}
+  #steps .q::before,#steps .ph:nth-child(3) h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:var(--bad)}
+  #steps .ph:nth-child(3) h3::before{background:var(--s)}
+  .rules,.two,.feitos article,.pitch,.head{grid-template-columns:minmax(0,1fr)}
   .stack dl div,.stack dl div:nth-child(-n+2){grid-column:span 3}
   .stack dl .lead{grid-column:1/-1!important}
 }
@@ -559,7 +537,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
   .paiv.on .stage{top:0;height:100svh}
   .stage .wrap{padding-block:10px 14px;gap:8px}
   #steps>li{gap:8px}#steps .acts{margin-top:10px}
-  #steps .ph p,#steps .wide p{font-size:16px;line-height:1.36}#steps h2,#steps .wide h3,#steps .ph:first-child h3,#steps .ph:nth-child(2) h4{font-size:23px}#steps .ph:nth-child(3) h4{font-size:20px}
+  #steps .ph p,#steps .wide p{font-size:16px;line-height:1.36}#steps h1,#steps .wide h2,#steps .ph:first-child h2,#steps .ph:nth-child(2) h3{font-size:23px}#steps .ph:nth-child(3) h3{font-size:20px}
   #steps .ph .q{margin-bottom:8px;padding-bottom:8px;font-size:15px}
 }
 /* com movimento reduzido nada desliza nem treme; cor e opacidade continuam mudando, porque é assim que o estado aparece */

@@ -5,7 +5,7 @@ const FIM = { pt: 'Até logo', en: 'Goodbye', es: 'Hasta luego' };
 await Promise.all(Object.entries(FIM).map(async ([l, fim]) => {
   const p = await b.newPage({ viewport: { width: 1364, height: 800 } }), rede = [], erros = [];
   p.on('pageerror', e => erros.push(e.message)); p.on('request', r => { const m = r.url().match(/\/(\w\w)[^/]*\.(mp3|json)$/); if (m) rede.push(m[1] + '.' + m[2]); });
-  await p.goto(s.url + (l === 'en' ? '/en/' : '/')); await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
+  await p.goto(s.url + (l === 'en' ? '/' : '/pt/')); await p.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   await p.evaluate(() => document.getElementById('wave').scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
   if (l === 'es') { await p.locator('label:has(#tongue-es)').click(); await p.waitForTimeout(500); }
   const antes = rede.length; await p.click('#play'); await p.waitForTimeout(700);

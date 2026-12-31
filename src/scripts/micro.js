@@ -27,7 +27,7 @@ export function entrances() {
 }
 /* o menu marca a seção que está no meio da tela */
 export function whereami() {
-  const links = [...document.querySelectorAll('.links a[href^="#"]')], of = { paiv: 'saber', fazer: 'saber', avaliar: 'saber' };
+  const links = [...document.querySelectorAll('.links a[href^="#"]')], of = { fazer: 'avaliar', saber: 'avaliar', stack: 'avaliar' };
   const io = new IntersectionObserver(es => es.forEach(e => {
     const l = links.find(a => a.hash === '#' + (of[e.target.id] || e.target.id));
     if (e.isIntersecting) links.forEach(a => a === l ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
