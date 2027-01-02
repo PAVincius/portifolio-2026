@@ -7,9 +7,9 @@ import { site } from '../lib/site';
 const { t } = idioma(Astro.currentLocale);
 // Os números saem dos arquivos de resultado de cada repositório. Mudou lá, mude aqui.
 const falhas = [
-  { tipo: 'sim', n: 72, nome: t('apontadas pelo sistema', 'flagged by the system') },
-  { tipo: 'talvez', n: 17, nome: t('enviadas para uma pessoa', 'sent to a person') },
-  { tipo: 'nao', n: 7, nome: t('passaram sem ninguém ver', 'missed') },
+  { tipo: 'sim', n: 73, nome: t('apontadas pelo sistema', 'flagged by the system') },
+  { tipo: 'talvez', n: 18, nome: t('enviadas para uma pessoa', 'sent to a person') },
+  { tipo: 'nao', n: 5, nome: t('passaram sem ninguém ver', 'missed') },
 ];
 // A página em inglês abre direto o README em inglês de cada projeto.
 const leitura = t('', '/blob/main/README.en.md');
@@ -52,7 +52,7 @@ const leitura = t('', '/blob/main/README.en.md');
           <dl class="legenda">
             {falhas.map(f => <div><dt><i class={f.tipo} aria-hidden="true" />{f.nome}</dt><dd>{f.n}</dd></div>)}
           </dl>
-          <p class="fine">{t('56 ligações encenadas em inglês, com som de telefone simulado e gabarito feito por IA. Houve 21 alarmes falsos.', '56 staged calls in English, with simulated phone audio and AI-made reference labels. There were 21 false alarms.')}</p>
+          <p class="fine">{t('56 ligações encenadas em inglês, com som de telefone simulado e gabarito feito por IA. Houve 20 alarmes falsos.', '56 staged calls in English, with simulated phone audio and AI-made reference labels. There were 20 false alarms.')}</p>
         </figure>
       </article>
       <article>
